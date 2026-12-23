@@ -91,23 +91,23 @@ export default function VotingSection({
 
   return (
     <div className="space-y-6">
-      {/* Header Pemilihan dengan Foto Gerbang Cluster */}
-      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
-        <div className="relative h-44 w-full overflow-hidden bg-slate-900 sm:h-52">
+      {/* Header Pemilihan dengan Foto Gerbang Cluster + Floating Stats */}
+      <section className="space-y-0">
+        <div className="relative h-56 w-full overflow-hidden rounded-2xl bg-slate-900 shadow-md sm:h-64">
           <img
             src="/images/cluster-gate.jpg"
             alt={settings.cluster_name}
             className="h-full w-full object-cover object-center"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/40 to-slate-950/15" />
-          <div className="absolute inset-x-0 bottom-0 flex flex-col justify-between gap-3 p-5 sm:flex-row sm:items-end sm:p-6">
+          <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/45 to-slate-950/20" />
+          <div className="absolute inset-x-0 bottom-8 flex flex-col justify-between gap-3 px-5 sm:flex-row sm:items-end sm:px-7">
             <div>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2.5">
                 <span
-                  className={`inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-xs font-semibold ${
+                  className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-0.5 text-xs font-semibold ${
                     isOpen
-                      ? 'bg-emerald-500/90 text-white'
-                      : 'bg-slate-700/90 text-slate-200'
+                      ? 'bg-emerald-500 text-white'
+                      : 'bg-slate-700 text-slate-200'
                   }`}
                 >
                   <span
@@ -117,14 +117,16 @@ export default function VotingSection({
                   />
                   {isOpen ? 'Voting Dibuka' : 'Voting Ditutup'}
                 </span>
-                <span className="text-xs font-medium text-slate-200">1 Rumah = 1 Suara</span>
+                <span className="text-xs font-semibold tracking-wide text-amber-300">
+                  1 Rumah = 1 Suara
+                </span>
               </div>
-              <h2 className="mt-1.5 text-2xl font-bold tracking-tight text-white">
+              <h2 className="mt-2 text-2xl font-bold tracking-tight text-white sm:text-3xl">
                 Pemilihan Ketua {electionType}
               </h2>
             </div>
 
-            <div className="flex self-start rounded-xl bg-white/15 p-1 backdrop-blur-sm sm:self-end">
+            <div className="flex self-start rounded-xl bg-slate-950/50 p-1 ring-1 ring-white/20 backdrop-blur-sm sm:self-end">
               {(['RT', 'RW'] as ElectionType[]).map((type) => (
                 <button
                   key={type}
@@ -132,7 +134,7 @@ export default function VotingSection({
                   onClick={() => setElectionType(type)}
                   className={`rounded-lg px-4 py-1.5 text-xs font-semibold transition sm:text-sm ${
                     electionType === type
-                      ? 'bg-white text-slate-900 shadow-xs'
+                      ? 'bg-amber-400 text-slate-950 shadow-xs'
                       : 'text-white/90 hover:bg-white/10'
                   }`}
                 >
@@ -143,8 +145,8 @@ export default function VotingSection({
           </div>
         </div>
 
-        {/* Ringkasan Angka */}
-        <div className="grid grid-cols-2 gap-4 p-5 sm:grid-cols-4 sm:px-6">
+        {/* Floating Stats Card */}
+        <div className="relative z-10 mx-3 -mt-6 grid grid-cols-2 gap-4 rounded-2xl border border-slate-200/90 bg-white p-4 shadow-sm sm:mx-6 sm:grid-cols-4 sm:px-6 sm:py-5">
           <div>
             <p className="text-xs font-medium text-slate-500">Total Rumah</p>
             <p className="mt-0.5 text-xl font-bold tabular-nums text-slate-900">
@@ -267,7 +269,7 @@ export default function VotingSection({
 
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2">
-                          <span className="inline-flex items-center rounded-md bg-slate-900 px-2 py-0.5 text-[11px] font-bold text-white">
+                          <span className="inline-flex items-center rounded-md bg-slate-900 px-2 py-0.5 text-[11px] font-bold text-amber-400">
                             No. 0{c.candidate_number}
                           </span>
                           <span className="text-xs font-medium text-slate-500">
@@ -283,11 +285,11 @@ export default function VotingSection({
 
                     {/* Visi & Misi tepat di bawah profil */}
                     <div className="mt-4 space-y-3">
-                      <div>
-                        <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                      <div className="rounded-r-lg border-l-2 border-amber-500 bg-stone-50 px-3 py-2">
+                        <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
                           Visi
                         </p>
-                        <p className="mt-1 text-sm leading-relaxed text-slate-700">{c.vision}</p>
+                        <p className="mt-0.5 text-sm leading-relaxed text-slate-800">{c.vision}</p>
                       </div>
 
                       <div>
@@ -301,7 +303,7 @@ export default function VotingSection({
                             .filter(Boolean)
                             .map((line, i) => (
                               <li key={i} className="flex items-start gap-2">
-                                <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-emerald-600" />
+                                <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-500" />
                                 <span>{line}</span>
                               </li>
                             ))}
@@ -338,7 +340,7 @@ export default function VotingSection({
                       <button
                         type="button"
                         onClick={handleCardAction}
-                        className="min-h-11 w-full rounded-xl bg-emerald-600 text-sm font-semibold text-white transition hover:bg-emerald-700"
+                        className="min-h-11 w-full rounded-xl bg-slate-900 text-sm font-semibold text-white transition hover:bg-emerald-700"
                       >
                         Pilih Kandidat 0{c.candidate_number}
                       </button>

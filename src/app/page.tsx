@@ -90,7 +90,7 @@ export default function HomePage() {
   const pendingComplaintsCount = data.complaints.filter((c) => c.status === 'Menunggu').length;
 
   return (
-    <div className="flex min-h-screen flex-col bg-slate-50">
+    <div className="flex min-h-screen flex-col bg-[#f6f5f1]">
       <Navbar
         clusterName={data.settings.cluster_name}
         activeTab={activeTab}
