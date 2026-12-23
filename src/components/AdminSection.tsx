@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Camera,
   Megaphone,
@@ -46,6 +46,8 @@ interface AdminSectionProps {
   complaints: Complaint[];
   houses: House[];
   cashLedger: CashEntry[];
+  initialEditCandidate?: Candidate | null;
+  onClearInitialEdit?: () => void;
   onRefresh: () => void;
 }
 
@@ -56,6 +58,8 @@ export default function AdminSection({
   complaints,
   houses,
   cashLedger,
+  initialEditCandidate,
+  onClearInitialEdit,
   onRefresh,
 }: AdminSectionProps) {
   const [subTab, setSubTab] = useState<
@@ -157,6 +161,14 @@ export default function AdminSection({
     setCandVision(c.vision);
     setCandMission(c.mission);
   }
+
+  useEffect(() => {
+    if (initialEditCandidate) {
+      setSubTab('candidates');
+      startEditCandidate(initialEditCandidate);
+      onClearInitialEdit?.();
+    }
+  }, [initialEditCandidate, onClearInitialEdit]);
 
   async function handleResolutionPhoto(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];

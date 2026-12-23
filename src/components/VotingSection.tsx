@@ -5,6 +5,7 @@ import {
   CheckCircle2,
   EyeOff,
   Lock,
+  Pencil,
   Receipt,
   UserCheck,
 } from 'lucide-react';
@@ -26,6 +27,7 @@ interface VotingSectionProps {
   currentPin: string;
   onOpenLogin: () => void;
   onVoteSuccess: () => void;
+  onEditCandidate?: (candidate: Candidate) => void;
 }
 
 export default function VotingSection({
@@ -37,6 +39,7 @@ export default function VotingSection({
   currentPin,
   onOpenLogin,
   onVoteSuccess,
+  onEditCandidate,
 }: VotingSectionProps) {
   const [electionType, setElectionType] = useState<ElectionType>('RT');
   const [confirmCandidate, setConfirmCandidate] = useState<Candidate | null>(null);
@@ -327,9 +330,14 @@ export default function VotingSection({
                         Masuk untuk Memilih
                       </button>
                     ) : currentHouse.role === 'admin' ? (
-                      <p className="py-2 text-center text-xs text-slate-500">
-                        Akun Admin hanya memantau hasil
-                      </p>
+                      <button
+                        type="button"
+                        onClick={() => onEditCandidate?.(c)}
+                        className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-900/80 text-xs font-bold text-amber-300 transition hover:border-amber-400/60 hover:bg-slate-800"
+                      >
+                        <Pencil className="h-3.5 w-3.5" />
+                        Edit Foto, Nama & Visi Misi
+                      </button>
                     ) : hasVoted ? (
                       <div className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-emerald-500/15 text-sm font-semibold text-emerald-400">
                         <CheckCircle2 className="h-4 w-4" />

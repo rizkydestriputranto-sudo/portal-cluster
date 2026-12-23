@@ -16,7 +16,7 @@ import {
   subscribeRealtime,
 } from '@/lib/store';
 import { isSupabaseConfigured } from '@/lib/supabase';
-import { House } from '@/types/portal';
+import { Candidate, House } from '@/types/portal';
 
 const SESSION_KEY = 'portal_cluster_session_v1';
 
@@ -26,6 +26,7 @@ export default function HomePage() {
   const [currentHouseCode, setCurrentHouseCode] = useState<string | null>(null);
   const [currentPin, setCurrentPin] = useState<string>('');
   const [modalMode, setModalMode] = useState<'login' | 'change_pin' | null>(null);
+  const [editCandidateTarget, setEditCandidateTarget] = useState<Candidate | null>(null);
 
   const loadData = useCallback(async () => {
     const res = await fetchAllData();
@@ -144,6 +145,10 @@ export default function HomePage() {
             currentPin={currentPin}
             onOpenLogin={() => setModalMode('login')}
             onVoteSuccess={loadData}
+            onEditCandidate={(c) => {
+              setEditCandidateTarget(c);
+              setActiveTab('admin');
+            }}
           />
         )}
 
@@ -166,6 +171,8 @@ export default function HomePage() {
             complaints={data.complaints}
             houses={data.houses}
             cashLedger={data.cashLedger}
+            initialEditCandidate={editCandidateTarget}
+            onClearInitialEdit={() => setEditCandidateTarget(null)}
             onRefresh={loadData}
           />
         )}
