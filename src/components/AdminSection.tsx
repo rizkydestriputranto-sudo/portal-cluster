@@ -1,0 +1,735 @@
+'use client';
+
+import { useState } from 'react';
+import {
+  Camera,
+  Megaphone,
+  Pencil,
+  Plus,
+  Settings,
+  Trash2,
+  UserPlus,
+  Users,
+  Wrench,
+} from 'lucide-react';
+import {
+  createHouse,
+  deleteCandidate,
+  deleteHouse,
+  pushAnnouncement,
+  resetHousePin,
+  saveCandidate,
+  updateComplaintStatus,
+  updateSettings,
+} from '@/lib/store';
+import { compressAndUploadImage } from '@/lib/upload';
+import {
+  Candidate,
+  Complaint,
+  ComplaintStatus,
+  ElectionSettings,
+  ElectionType,
+  House,
+} from '@/types/portal';
+
+interface AdminSectionProps {
+  settings: ElectionSettings;
+  candidates: Candidate[];
+  complaints: Complaint[];
+  houses: House[];
+  onRefresh: () => void;
+}
+
+export default function AdminSection({
+  settings,
+  candidates,
+  complaints,
+  houses,
+  onRefresh,
+}: AdminSectionProps) {
+  const [subTab, setSubTab] = useState<'candidates' | 'complaints' | 'houses' | 'settings'>(
+    'candidates'
+  );
+
+  // Candidate Form State
+  const [editingId, setEditingId] = useState<string | undefined>(undefined);
+  const [candType, setCandType] = useState<ElectionType>('RT');
+  const [candNum, setCandNum] = useState(1);
+  const [candName, setCandName] = useState('');
+  const [candHouse, setCandHouse] = useState('');
+  const [candPhoto, setCandPhoto] = useState<string | null>(null);
+  const [candVision, setCandVision] = useState('');
+  const [candMission, setCandMission] = useState('');
+  const [candUploading, setCandUploading] = useState(false);
+  const [candSaving, setCandSaving] = useState(false);
+  const [adminMsg, setAdminMsg] = useState('');
+
+  // Complaint Update State
+  const [editingComplaint, setEditingComplaint] = useState<Complaint | null>(null);
+  const [compStatus, setCompStatus] = useState<ComplaintStatus>('Diproses');
+  const [compNote, setCompNote] = useState('');
+  const [compPhoto, setCompPhoto] = useState<string | null>(null);
+  const [compUploading, setCompUploading] = useState(false);
+
+  // House Form State
+  const [newHouseCode, setNewHouseCode] = useState('');
+  const [newResidentName, setNewResidentName] = useState('');
+  const [newPin, setNewPin] = useState('123456');
+
+  // Announcement State
+  const [annTitle, setAnnTitle] = useState('');
+  const [annMsg, setAnnMsg] = useState('');
+
+  async function handleCandidatePhoto(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setCandUploading(true);
+    try {
+      const url = await compressAndUploadImage(file, 'candidates');
+      setCandPhoto(url);
+    } catch (err) {
+      setAdminMsg(err instanceof Error ? err.message : 'Gagal upload foto kandidat.');
+    } finally {
+      setCandUploading(false);
+      e.target.value = '';
+    }
+  }
+
+  async function handleSaveCandidate(e: React.FormEvent) {
+    e.preventDefault();
+    setCandSaving(true);
+    setAdminMsg('');
+    try {
+      await saveCandidate({
+        id: editingId,
+        election_type: candType,
+        candidate_number: Number(candNum),
+        name: candName.trim(),
+        house_code: candHouse.trim().toUpperCase(),
+        photo_url: candPhoto,
+        vision: candVision.trim(),
+        mission: candMission.trim(),
+      });
+      setEditingId(undefined);
+      setCandName('');
+      setCandHouse('');
+      setCandPhoto(null);
+      setCandVision('');
+      setCandMission('');
+      setAdminMsg('Data kandidat berhasil disimpan!');
+      onRefresh();
+    } catch (err) {
+      setAdminMsg(err instanceof Error ? err.message : 'Gagal menyimpan kandidat.');
+    } finally {
+      setCandSaving(false);
+    }
+  }
+
+  function startEditCandidate(c: Candidate) {
+    setEditingId(c.id);
+    setCandType(c.election_type);
+    setCandNum(c.candidate_number);
+    setCandName(c.name);
+    setCandHouse(c.house_code);
+    setCandPhoto(c.photo_url);
+    setCandVision(c.vision);
+    setCandMission(c.mission);
+  }
+
+  async function handleResolutionPhoto(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setCompUploading(true);
+    try {
+      const url = await compressAndUploadImage(file, 'resolutions');
+      setCompPhoto(url);
+    } finally {
+      setCompUploading(false);
+      e.target.value = '';
+    }
+  }
+
+  async function handleSaveComplaintUpdate(e: React.FormEvent) {
+    e.preventDefault();
+    if (!editingComplaint) return;
+    await updateComplaintStatus(editingComplaint, compStatus, compNote, compPhoto);
+    setEditingComplaint(null);
+    setCompNote('');
+    setCompPhoto(null);
+    onRefresh();
+  }
+
+  async function handleAddHouse(e: React.FormEvent) {
+    e.preventDefault();
+    setAdminMsg('');
+    try {
+      await createHouse({
+        house_code: newHouseCode,
+        resident_name: newResidentName,
+        pin: newPin,
+        role: 'warga',
+      });
+      setNewHouseCode('');
+      setNewResidentName('');
+      setNewPin('123456');
+      setAdminMsg('Akun rumah berhasil ditambahkan!');
+      onRefresh();
+    } catch (err) {
+      setAdminMsg(err instanceof Error ? err.message : 'Gagal menambah rumah.');
+    }
+  }
+
+  async function handleSendAnnouncement(e: React.FormEvent) {
+    e.preventDefault();
+    await pushAnnouncement(annTitle.trim(), annMsg.trim());
+    setAnnTitle('');
+    setAnnMsg('');
+    setAdminMsg('Pengumuman web berhasil dikirim ke semua warga!');
+    onRefresh();
+  }
+
+  return (
+    <div className="space-y-6">
+      {/* Sub-navigation */}
+      <div className="flex flex-wrap gap-2 rounded-2xl border border-slate-200 bg-white p-3 shadow-xs">
+        {[
+          { id: 'candidates', label: 'Kelola & Upload Kandidat', icon: Plus },
+          { id: 'complaints', label: `Keluhan Masuk (${complaints.length})`, icon: Wrench },
+          { id: 'houses', label: `Data Rumah (${houses.length})`, icon: Users },
+          { id: 'settings', label: 'Pengaturan & Pengumuman', icon: Settings },
+        ].map((item) => {
+          const Icon = item.icon;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => setSubTab(item.id as typeof subTab)}
+              className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-bold transition sm:text-sm ${
+                subTab === item.id
+                  ? 'bg-slate-900 text-white'
+                  : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+              }`}
+            >
+              <Icon className="h-4 w-4" />
+              {item.label}
+            </button>
+          );
+        })}
+      </div>
+
+      {adminMsg && (
+        <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs font-semibold text-emerald-800">
+          {adminMsg}
+        </div>
+      )}
+
+      {/* TAB 1: KELOLA KANDIDAT & UPLOAD FOTO MANUAL */}
+      {subTab === 'candidates' && (
+        <div className="grid gap-6 lg:grid-cols-2">
+          <form
+            onSubmit={handleSaveCandidate}
+            className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs"
+          >
+            <h3 className="text-base font-bold text-slate-900">
+              {editingId ? 'Edit Kandidat' : 'Tambah Kandidat Baru (Upload Manual)'}
+            </h3>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-slate-700">Posisi</label>
+                <select
+                  value={candType}
+                  onChange={(e) => setCandType(e.target.value as ElectionType)}
+                  className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
+                >
+                  <option value="RT">Ketua RT</option>
+                  <option value="RW">Ketua RW</option>
+                </select>
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-slate-700">
+                  Nomor Urut
+                </label>
+                <input
+                  type="number"
+                  min={1}
+                  value={candNum}
+                  onChange={(e) => setCandNum(Number(e.target.value))}
+                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900"
+                  required
+                />
+              </div>
+            </div>
+
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-slate-700">
+                  Nama Kandidat
+                </label>
+                <input
+                  type="text"
+                  value={candName}
+                  onChange={(e) => setCandName(e.target.value)}
+                  placeholder="Contoh: Bpk. Budi Santoso"
+                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900"
+                  required
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-slate-700">
+                  Blok / No. Rumah
+                </label>
+                <input
+                  type="text"
+                  value={candHouse}
+                  onChange={(e) => setCandHouse(e.target.value.toUpperCase())}
+                  placeholder="Contoh: A1-05"
+                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm uppercase text-slate-900"
+                  required
+                />
+              </div>
+            </div>
+
+            {/* Upload Foto Kandidat Manual */}
+            <div>
+              <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+                Upload Foto Profil Kandidat
+              </label>
+              <div className="flex items-center gap-4">
+                <div className="h-20 w-20 overflow-hidden rounded-2xl border border-slate-200 bg-slate-100">
+                  {candPhoto ? (
+                    <img src={candPhoto} alt="Preview" className="h-full w-full object-cover" />
+                  ) : (
+                    <div className="flex h-full w-full items-center justify-center text-xs text-slate-400">
+                      No Foto
+                    </div>
+                  )}
+                </div>
+                <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2 text-xs font-bold text-slate-700 hover:bg-slate-100">
+                  <Camera className="h-4 w-4" />
+                  {candUploading ? 'Mengupload...' : 'Pilih Foto dari HP/PC'}
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    disabled={candUploading}
+                    onChange={handleCandidatePhoto}
+                    className="hidden"
+                  />
+                </label>
+              </div>
+            </div>
+
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-slate-700">
+                Visi (Tampil di bawah profil)
+              </label>
+              <textarea
+                rows={2}
+                value={candVision}
+                onChange={(e) => setCandVision(e.target.value)}
+                placeholder="Tuliskan visi kandidat..."
+                className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900"
+                required
+              />
+            </div>
+
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-slate-700">
+                Misi (Pisahkan tiap poin dengan Enter)
+              </label>
+              <textarea
+                rows={4}
+                value={candMission}
+                onChange={(e) => setCandMission(e.target.value)}
+                placeholder={'Poin misi 1\nPoin misi 2\nPoin misi 3'}
+                className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900"
+                required
+              />
+            </div>
+
+            <div className="flex gap-2">
+              {editingId && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEditingId(undefined);
+                    setCandName('');
+                    setCandHouse('');
+                    setCandPhoto(null);
+                    setCandVision('');
+                    setCandMission('');
+                  }}
+                  className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700"
+                >
+                  Batal Edit
+                </button>
+              )}
+              <button
+                type="submit"
+                disabled={candSaving || candUploading}
+                className="flex-1 rounded-xl bg-emerald-600 py-2.5 text-sm font-bold text-white hover:bg-emerald-700 disabled:opacity-50"
+              >
+                {candSaving ? 'Menyimpan...' : editingId ? 'Update Kandidat' : 'Simpan Kandidat'}
+              </button>
+            </div>
+          </form>
+
+          {/* List Kandidat */}
+          <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+            <h3 className="text-base font-bold text-slate-900">
+              Daftar Kandidat Terdaftar ({candidates.length})
+            </h3>
+            {candidates.length === 0 ? (
+              <p className="py-6 text-center text-sm text-slate-400">Belum ada kandidat.</p>
+            ) : (
+              candidates.map((c) => (
+                <div
+                  key={c.id}
+                  className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 p-3"
+                >
+                  <div className="flex items-center gap-3">
+                    <div className="h-12 w-12 overflow-hidden rounded-xl bg-slate-100">
+                      {c.photo_url ? (
+                        <img src={c.photo_url} alt={c.name} className="h-full w-full object-cover" />
+                      ) : (
+                        <div className="flex h-full w-full items-center justify-center text-xs font-bold text-slate-400">
+                          0{c.candidate_number}
+                        </div>
+                      )}
+                    </div>
+                    <div>
+                      <span className="rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-bold text-emerald-800">
+                        {c.election_type} • No. 0{c.candidate_number}
+                      </span>
+                      <p className="text-sm font-bold text-slate-900">{c.name}</p>
+                      <p className="text-xs text-slate-500">Blok {c.house_code}</p>
+                    </div>
+                  </div>
+                  <div className="flex gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => startEditCandidate(c)}
+                      className="rounded-lg border border-slate-200 p-2 text-slate-600 hover:bg-slate-100"
+                    >
+                      <Pencil className="h-4 w-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        await deleteCandidate(c.id);
+                        onRefresh();
+                      }}
+                      className="rounded-lg border border-rose-200 p-2 text-rose-600 hover:bg-rose-50"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* TAB 2: KELOLA KELUHAN WARGA */}
+      {subTab === 'complaints' && (
+        <div className="space-y-4">
+          {complaints.map((c) => (
+            <div
+              key={c.id}
+              className="flex flex-col justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs sm:flex-row sm:items-center"
+            >
+              <div>
+                <div className="flex items-center gap-2">
+                  <span className="rounded bg-slate-100 px-2 py-0.5 text-xs font-bold text-slate-700">
+                    Blok {c.house_code}
+                  </span>
+                  <span className="rounded bg-blue-50 px-2 py-0.5 text-xs font-semibold text-blue-700">
+                    {c.category}
+                  </span>
+                  <span className="text-xs font-bold text-emerald-700">Status: {c.status}</span>
+                </div>
+                <h4 className="mt-1.5 text-base font-bold text-slate-900">{c.title}</h4>
+                <p className="text-xs text-slate-600">{c.description}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setEditingComplaint(c);
+                  setCompStatus(c.status);
+                  setCompNote(c.resolution_note || '');
+                  setCompPhoto(c.resolution_photo_url);
+                }}
+                className="shrink-0 rounded-xl bg-slate-900 px-4 py-2 text-xs font-bold text-white hover:bg-slate-800"
+              >
+                Update Status & Foto
+              </button>
+            </div>
+          ))}
+
+          {editingComplaint && (
+            <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
+              <form
+                onSubmit={handleSaveComplaintUpdate}
+                className="w-full max-w-md space-y-4 rounded-2xl bg-white p-6 shadow-2xl"
+              >
+                <h3 className="text-base font-bold text-slate-900">
+                  Update Progres: {editingComplaint.title}
+                </h3>
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-slate-700">Status</label>
+                  <select
+                    value={compStatus}
+                    onChange={(e) => setCompStatus(e.target.value as ComplaintStatus)}
+                    className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
+                  >
+                    <option value="Menunggu">Menunggu</option>
+                    <option value="Diproses">Diproses</option>
+                    <option value="Selesai">Selesai</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-slate-700">
+                    Catatan Tindak Lanjut
+                  </label>
+                  <textarea
+                    rows={3}
+                    value={compNote}
+                    onChange={(e) => setCompNote(e.target.value)}
+                    placeholder="Contoh: Lampu jalan sudah diganti baru."
+                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-slate-700">
+                    Upload Foto Hasil Perbaikan (Before-After)
+                  </label>
+                  <div className="flex items-center gap-3">
+                    {compPhoto && (
+                      <img
+                        src={compPhoto}
+                        alt="Hasil"
+                        className="h-16 w-20 rounded-xl object-cover"
+                      />
+                    )}
+                    <label className="cursor-pointer rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-700">
+                      {compUploading ? 'Mengupload...' : 'Pilih Foto Perbaikan'}
+                      <input
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        onChange={handleResolutionPhoto}
+                        className="hidden"
+                      />
+                    </label>
+                  </div>
+                </div>
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setEditingComplaint(null)}
+                    className="flex-1 rounded-xl border border-slate-300 py-2 text-sm font-semibold text-slate-700"
+                  >
+                    Batal
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={compUploading}
+                    className="flex-1 rounded-xl bg-emerald-600 py-2 text-sm font-bold text-white hover:bg-emerald-700"
+                  >
+                    Simpan & Kirim Notif
+                  </button>
+                </div>
+              </form>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* TAB 3: DATA RUMAH WARGA */}
+      {subTab === 'houses' && (
+        <div className="grid gap-6 lg:grid-cols-2">
+          <form
+            onSubmit={handleAddHouse}
+            className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs"
+          >
+            <h3 className="flex items-center gap-2 text-base font-bold text-slate-900">
+              <UserPlus className="h-5 w-5 text-emerald-600" />
+              Tambah Akun Rumah Warga
+            </h3>
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-slate-700">
+                Kode Blok / No. Rumah
+              </label>
+              <input
+                type="text"
+                value={newHouseCode}
+                onChange={(e) => setNewHouseCode(e.target.value.toUpperCase())}
+                placeholder="Contoh: B1-09"
+                className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm uppercase text-slate-900"
+                required
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-slate-700">
+                Nama Kepala Keluarga / Penghuni
+              </label>
+              <input
+                type="text"
+                value={newResidentName}
+                onChange={(e) => setNewResidentName(e.target.value)}
+                placeholder="Contoh: Bpk. Agus Setiawan"
+                className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900"
+                required
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-slate-700">PIN Awal</label>
+              <input
+                type="text"
+                value={newPin}
+                onChange={(e) => setNewPin(e.target.value)}
+                className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900"
+                required
+              />
+            </div>
+            <button
+              type="submit"
+              className="w-full rounded-xl bg-emerald-600 py-2.5 text-sm font-bold text-white hover:bg-emerald-700"
+            >
+              Tambah Rumah
+            </button>
+          </form>
+
+          <div className="space-y-2 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+            <h3 className="mb-3 text-base font-bold text-slate-900">Daftar Rumah Terdaftar</h3>
+            <div className="max-h-96 space-y-2 overflow-y-auto">
+              {houses.map((h) => (
+                <div
+                  key={h.id}
+                  className="flex items-center justify-between rounded-xl border border-slate-200 px-3 py-2.5 text-xs"
+                >
+                  <div>
+                    <p className="font-bold text-slate-900">
+                      {h.house_code} — {h.resident_name}
+                    </p>
+                    <p className="text-slate-500">
+                      Role: {h.role} | RT: {h.has_voted_rt ? '✅' : '⏳'} | RW:{' '}
+                      {h.has_voted_rw ? '✅' : '⏳'}
+                    </p>
+                  </div>
+                  {h.role !== 'admin' && (
+                    <div className="flex gap-1.5">
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          await resetHousePin(h.id, '123456');
+                          setAdminMsg(`PIN ${h.house_code} direset ke 123456`);
+                        }}
+                        className="rounded-lg border border-slate-200 px-2 py-1 font-semibold text-slate-600 hover:bg-slate-100"
+                      >
+                        Reset PIN
+                      </button>
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          await deleteHouse(h.id);
+                          onRefresh();
+                        }}
+                        className="rounded-lg border border-rose-200 p-1.5 text-rose-600 hover:bg-rose-50"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* TAB 4: PENGATURAN & PENGUMUMAN WEB */}
+      {subTab === 'settings' && (
+        <div className="grid gap-6 lg:grid-cols-2">
+          <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+            <h3 className="text-base font-bold text-slate-900">Kontrol Pemilihan RT/RW</h3>
+            <label className="flex items-center justify-between rounded-xl border border-slate-200 p-3">
+              <span className="text-sm font-semibold text-slate-800">Buka Pemilihan Ketua RT</span>
+              <input
+                type="checkbox"
+                checked={settings.is_rt_open}
+                onChange={async (e) => {
+                  await updateSettings({ is_rt_open: e.target.checked });
+                  onRefresh();
+                }}
+                className="h-5 w-5 accent-emerald-600"
+              />
+            </label>
+            <label className="flex items-center justify-between rounded-xl border border-slate-200 p-3">
+              <span className="text-sm font-semibold text-slate-800">Buka Pemilihan Ketua RW</span>
+              <input
+                type="checkbox"
+                checked={settings.is_rw_open}
+                onChange={async (e) => {
+                  await updateSettings({ is_rw_open: e.target.checked });
+                  onRefresh();
+                }}
+                className="h-5 w-5 accent-emerald-600"
+              />
+            </label>
+            <label className="flex items-center justify-between rounded-xl border border-slate-200 p-3">
+              <div>
+                <p className="text-sm font-semibold text-slate-800">Tampilkan Grafik Suara Live</p>
+                <p className="text-xs text-slate-500">
+                  Jika dimatikan, warga hanya melihat jumlah rumah yang sudah memilih sampai hasil
+                  dibuka.
+                </p>
+              </div>
+              <input
+                type="checkbox"
+                checked={settings.show_live_results}
+                onChange={async (e) => {
+                  await updateSettings({ show_live_results: e.target.checked });
+                  onRefresh();
+                }}
+                className="h-5 w-5 accent-emerald-600"
+              />
+            </label>
+          </div>
+
+          <form
+            onSubmit={handleSendAnnouncement}
+            className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs"
+          >
+            <h3 className="flex items-center gap-2 text-base font-bold text-slate-900">
+              <Megaphone className="h-5 w-5 text-emerald-600" />
+              Kirim Notifikasi Pengumuman ke Web Warga
+            </h3>
+            <input
+              type="text"
+              value={annTitle}
+              onChange={(e) => setAnnTitle(e.target.value)}
+              placeholder="Judul Pengumuman"
+              className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900"
+              required
+            />
+            <textarea
+              rows={3}
+              value={annMsg}
+              onChange={(e) => setAnnMsg(e.target.value)}
+              placeholder="Isi pengumuman untuk semua warga..."
+              className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900"
+              required
+            />
+            <button
+              type="submit"
+              className="w-full rounded-xl bg-slate-900 py-2.5 text-sm font-bold text-white hover:bg-slate-800"
+            >
+              Kirim ke Lonceng Notifikasi Semua Warga
+            </button>
+          </form>
+        </div>
+      )}
+    </div>
+  );
+}
