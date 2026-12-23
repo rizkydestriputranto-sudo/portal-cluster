@@ -78,10 +78,10 @@ export default function HomePage() {
 
   if (!data) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50">
+      <div className="flex min-h-screen items-center justify-center bg-[#0b0f17]">
         <div className="text-center">
-          <div className="mx-auto mb-3 h-8 w-8 animate-spin rounded-full border-4 border-emerald-600 border-t-transparent" />
-          <p className="text-sm font-semibold text-slate-600">Memuat Portal Warga Cluster...</p>
+          <div className="mx-auto mb-3 h-8 w-8 animate-spin rounded-full border-4 border-amber-400 border-t-transparent" />
+          <p className="text-sm font-semibold text-slate-300">Memuat Portal Warga Cluster...</p>
         </div>
       </div>
     );
@@ -90,7 +90,7 @@ export default function HomePage() {
   const pendingComplaintsCount = data.complaints.filter((c) => c.status === 'Menunggu').length;
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#f6f5f1]">
+    <div className="flex min-h-screen flex-col bg-[#0b0f17] text-slate-100">
       <Navbar
         clusterName={data.settings.cluster_name}
         activeTab={activeTab}
@@ -155,7 +155,7 @@ export default function HomePage() {
         )}
       </main>
 
-      <footer className="border-t border-slate-200 bg-white py-4 text-center text-xs text-slate-500">
+      <footer className="border-t border-slate-800/80 bg-[#0d121c] py-4 text-center text-xs text-slate-500">
         {data.settings.cluster_name} • Portal E-Voting RT/RW & Keluhan Warga
       </footer>
 
