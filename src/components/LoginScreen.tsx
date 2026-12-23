@@ -50,8 +50,17 @@ export default function LoginScreen({ clusterName, onSuccessLogin }: LoginScreen
   }
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-[#0b0f17] p-4">
-      <div className="w-full max-w-md overflow-hidden rounded-2xl border border-slate-800 bg-[#131a27] shadow-2xl">
+    <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-[#0e1116] p-4">
+      {/* Ambient Blurred Gate Background */}
+      <img
+        src="/images/cluster-gate.jpg"
+        alt=""
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 h-full w-full scale-105 object-cover opacity-20 blur-xl"
+      />
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#0e1116]/70 via-[#0e1116]/60 to-[#0e1116]/90" />
+
+      <div className="relative z-10 w-full max-w-md overflow-hidden rounded-2xl border border-slate-800/90 bg-[#131a27]/95 shadow-2xl backdrop-blur-md">
         {/* Foto Gerbang XYZ COVE */}
         <div className="relative h-44 w-full overflow-hidden bg-slate-900">
           <img

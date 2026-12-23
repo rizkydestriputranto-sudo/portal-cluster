@@ -102,7 +102,7 @@ export default function HomePage() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#0b0f17] text-slate-100">
+    <div className="flex min-h-screen flex-col text-slate-100">
       <Navbar
         clusterName={data.settings.cluster_name}
         activeTab={activeTab}
