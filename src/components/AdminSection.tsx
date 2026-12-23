@@ -191,7 +191,7 @@ export default function AdminSection({
   return (
     <div className="space-y-6">
       {/* Sub-navigation */}
-      <div className="flex flex-wrap gap-2 rounded-2xl border border-slate-200 bg-white p-3 shadow-xs">
+      <div className="flex flex-wrap gap-2 rounded-2xl border border-slate-800 bg-[#131a27] p-3 shadow-lg">
         {[
           { id: 'candidates', label: 'Kelola & Upload Kandidat', icon: Plus },
           { id: 'complaints', label: `Keluhan Masuk (${complaints.length})`, icon: Wrench },
@@ -206,8 +206,8 @@ export default function AdminSection({
               onClick={() => setSubTab(item.id as typeof subTab)}
               className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-bold transition sm:text-sm ${
                 subTab === item.id
-                  ? 'bg-slate-900 text-white'
-                  : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                  ? 'bg-amber-400 text-slate-950'
+                  : 'bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white'
               }`}
             >
               <Icon className="h-4 w-4" />
@@ -218,7 +218,7 @@ export default function AdminSection({
       </div>
 
       {adminMsg && (
-        <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs font-semibold text-emerald-800">
+        <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3 text-xs font-semibold text-emerald-300">
           {adminMsg}
         </div>
       )}
@@ -228,26 +228,26 @@ export default function AdminSection({
         <div className="grid gap-6 lg:grid-cols-2">
           <form
             onSubmit={handleSaveCandidate}
-            className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs"
+            className="space-y-4 rounded-2xl border border-slate-800 bg-[#131a27] p-5 shadow-lg"
           >
-            <h3 className="text-base font-bold text-slate-900">
+            <h3 className="text-base font-bold text-white">
               {editingId ? 'Edit Kandidat' : 'Tambah Kandidat Baru (Upload Manual)'}
             </h3>
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-700">Posisi</label>
+                <label className="mb-1 block text-xs font-semibold text-slate-300">Posisi</label>
                 <select
                   value={candType}
                   onChange={(e) => setCandType(e.target.value as ElectionType)}
-                  className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
+                  className="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white"
                 >
                   <option value="RT">Ketua RT</option>
                   <option value="RW">Ketua RW</option>
                 </select>
               </div>
               <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-700">
+                <label className="mb-1 block text-xs font-semibold text-slate-300">
                   Nomor Urut
                 </label>
                 <input
@@ -255,7 +255,7 @@ export default function AdminSection({
                   min={1}
                   value={candNum}
                   onChange={(e) => setCandNum(Number(e.target.value))}
-                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900"
+                  className="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white"
                   required
                 />
               </div>
@@ -263,7 +263,7 @@ export default function AdminSection({
 
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-700">
+                <label className="mb-1 block text-xs font-semibold text-slate-300">
                   Nama Kandidat
                 </label>
                 <input
@@ -271,12 +271,12 @@ export default function AdminSection({
                   value={candName}
                   onChange={(e) => setCandName(e.target.value)}
                   placeholder="Contoh: Bpk. Budi Santoso"
-                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900"
+                  className="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white placeholder:text-slate-500"
                   required
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-700">
+                <label className="mb-1 block text-xs font-semibold text-slate-300">
                   Blok / No. Rumah
                 </label>
                 <input
@@ -284,7 +284,7 @@ export default function AdminSection({
                   value={candHouse}
                   onChange={(e) => setCandHouse(e.target.value.toUpperCase())}
                   placeholder="Contoh: A1-05"
-                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm uppercase text-slate-900"
+                  className="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm uppercase text-white placeholder:text-slate-500"
                   required
                 />
               </div>
@@ -292,21 +292,21 @@ export default function AdminSection({
 
             {/* Upload Foto Kandidat Manual */}
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+              <label className="mb-1.5 block text-xs font-semibold text-slate-300">
                 Upload Foto Profil Kandidat
               </label>
               <div className="flex items-center gap-4">
-                <div className="h-20 w-20 overflow-hidden rounded-2xl border border-slate-200 bg-slate-100">
+                <div className="h-20 w-20 overflow-hidden rounded-2xl border border-slate-700 bg-slate-900">
                   {candPhoto ? (
                     <img src={candPhoto} alt="Preview" className="h-full w-full object-cover" />
                   ) : (
-                    <div className="flex h-full w-full items-center justify-center text-xs text-slate-400">
+                    <div className="flex h-full w-full items-center justify-center text-xs text-slate-500">
                       No Foto
                     </div>
                   )}
                 </div>
-                <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2 text-xs font-bold text-slate-700 hover:bg-slate-100">
-                  <Camera className="h-4 w-4" />
+                <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-slate-700 bg-slate-800 px-3.5 py-2 text-xs font-bold text-slate-200 hover:bg-slate-700">
+                  <Camera className="h-4 w-4 text-amber-400" />
                   {candUploading ? 'Mengupload...' : 'Pilih Foto dari HP/PC'}
                   <input
                     type="file"
@@ -320,7 +320,7 @@ export default function AdminSection({
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700">
+              <label className="mb-1 block text-xs font-semibold text-slate-300">
                 Visi (Tampil di bawah profil)
               </label>
               <textarea
@@ -328,13 +328,13 @@ export default function AdminSection({
                 value={candVision}
                 onChange={(e) => setCandVision(e.target.value)}
                 placeholder="Tuliskan visi kandidat..."
-                className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900"
+                className="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white placeholder:text-slate-500"
                 required
               />
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700">
+              <label className="mb-1 block text-xs font-semibold text-slate-300">
                 Misi (Pisahkan tiap poin dengan Enter)
               </label>
               <textarea
@@ -342,7 +342,7 @@ export default function AdminSection({
                 value={candMission}
                 onChange={(e) => setCandMission(e.target.value)}
                 placeholder={'Poin misi 1\nPoin misi 2\nPoin misi 3'}
-                className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900"
+                className="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white placeholder:text-slate-500"
                 required
               />
             </div>
@@ -359,7 +359,7 @@ export default function AdminSection({
                     setCandVision('');
                     setCandMission('');
                   }}
-                  className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700"
+                  className="rounded-xl border border-slate-700 px-4 py-2 text-sm font-semibold text-slate-300"
                 >
                   Batal Edit
                 </button>
@@ -367,7 +367,7 @@ export default function AdminSection({
               <button
                 type="submit"
                 disabled={candSaving || candUploading}
-                className="flex-1 rounded-xl bg-emerald-600 py-2.5 text-sm font-bold text-white hover:bg-emerald-700 disabled:opacity-50"
+                className="flex-1 rounded-xl bg-amber-400 py-2.5 text-sm font-bold text-slate-950 hover:bg-amber-300 disabled:opacity-50"
               >
                 {candSaving ? 'Menyimpan...' : editingId ? 'Update Kandidat' : 'Simpan Kandidat'}
               </button>
@@ -375,20 +375,20 @@ export default function AdminSection({
           </form>
 
           {/* List Kandidat */}
-          <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-            <h3 className="text-base font-bold text-slate-900">
+          <div className="space-y-3 rounded-2xl border border-slate-800 bg-[#131a27] p-5 shadow-lg">
+            <h3 className="text-base font-bold text-white">
               Daftar Kandidat Terdaftar ({candidates.length})
             </h3>
             {candidates.length === 0 ? (
-              <p className="py-6 text-center text-sm text-slate-400">Belum ada kandidat.</p>
+              <p className="py-6 text-center text-sm text-slate-500">Belum ada kandidat.</p>
             ) : (
               candidates.map((c) => (
                 <div
                   key={c.id}
-                  className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 p-3"
+                  className="flex items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-900/70 p-3"
                 >
                   <div className="flex items-center gap-3">
-                    <div className="h-12 w-12 overflow-hidden rounded-xl bg-slate-100">
+                    <div className="h-12 w-12 overflow-hidden rounded-xl bg-slate-800">
                       {c.photo_url ? (
                         <img src={c.photo_url} alt={c.name} className="h-full w-full object-cover" />
                       ) : (
@@ -398,18 +398,18 @@ export default function AdminSection({
                       )}
                     </div>
                     <div>
-                      <span className="rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-bold text-emerald-800">
+                      <span className="rounded bg-amber-400/20 px-1.5 py-0.5 text-[10px] font-bold text-amber-300">
                         {c.election_type} • No. 0{c.candidate_number}
                       </span>
-                      <p className="text-sm font-bold text-slate-900">{c.name}</p>
-                      <p className="text-xs text-slate-500">Blok {c.house_code}</p>
+                      <p className="text-sm font-bold text-white">{c.name}</p>
+                      <p className="text-xs text-slate-400">Blok {c.house_code}</p>
                     </div>
                   </div>
                   <div className="flex gap-1.5">
                     <button
                       type="button"
                       onClick={() => startEditCandidate(c)}
-                      className="rounded-lg border border-slate-200 p-2 text-slate-600 hover:bg-slate-100"
+                      className="rounded-lg border border-slate-700 p-2 text-slate-300 hover:bg-slate-800"
                     >
                       <Pencil className="h-4 w-4" />
                     </button>
@@ -419,7 +419,7 @@ export default function AdminSection({
                         await deleteCandidate(c.id);
                         onRefresh();
                       }}
-                      className="rounded-lg border border-rose-200 p-2 text-rose-600 hover:bg-rose-50"
+                      className="rounded-lg border border-rose-500/30 p-2 text-rose-400 hover:bg-rose-500/15"
                     >
                       <Trash2 className="h-4 w-4" />
                     </button>
@@ -437,20 +437,20 @@ export default function AdminSection({
           {complaints.map((c) => (
             <div
               key={c.id}
-              className="flex flex-col justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs sm:flex-row sm:items-center"
+              className="flex flex-col justify-between gap-4 rounded-2xl border border-slate-800 bg-[#131a27] p-5 shadow-lg sm:flex-row sm:items-center"
             >
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="rounded bg-slate-100 px-2 py-0.5 text-xs font-bold text-slate-700">
+                  <span className="rounded bg-slate-800 px-2 py-0.5 text-xs font-bold text-slate-200">
                     Blok {c.house_code}
                   </span>
-                  <span className="rounded bg-blue-50 px-2 py-0.5 text-xs font-semibold text-blue-700">
+                  <span className="rounded bg-blue-500/20 px-2 py-0.5 text-xs font-semibold text-blue-300">
                     {c.category}
                   </span>
-                  <span className="text-xs font-bold text-emerald-700">Status: {c.status}</span>
+                  <span className="text-xs font-bold text-amber-400">Status: {c.status}</span>
                 </div>
-                <h4 className="mt-1.5 text-base font-bold text-slate-900">{c.title}</h4>
-                <p className="text-xs text-slate-600">{c.description}</p>
+                <h4 className="mt-1.5 text-base font-bold text-white">{c.title}</h4>
+                <p className="text-xs text-slate-400">{c.description}</p>
               </div>
               <button
                 type="button"
@@ -460,7 +460,7 @@ export default function AdminSection({
                   setCompNote(c.resolution_note || '');
                   setCompPhoto(c.resolution_photo_url);
                 }}
-                className="shrink-0 rounded-xl bg-slate-900 px-4 py-2 text-xs font-bold text-white hover:bg-slate-800"
+                className="shrink-0 rounded-xl bg-amber-400 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-amber-300"
               >
                 Update Status & Foto
               </button>
@@ -468,20 +468,20 @@ export default function AdminSection({
           ))}
 
           {editingComplaint && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
+            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-xs">
               <form
                 onSubmit={handleSaveComplaintUpdate}
-                className="w-full max-w-md space-y-4 rounded-2xl bg-white p-6 shadow-2xl"
+                className="w-full max-w-md space-y-4 rounded-2xl border border-slate-800 bg-[#131a27] p-6 shadow-2xl"
               >
-                <h3 className="text-base font-bold text-slate-900">
+                <h3 className="text-base font-bold text-white">
                   Update Progres: {editingComplaint.title}
                 </h3>
                 <div>
-                  <label className="mb-1 block text-xs font-semibold text-slate-700">Status</label>
+                  <label className="mb-1 block text-xs font-semibold text-slate-300">Status</label>
                   <select
                     value={compStatus}
                     onChange={(e) => setCompStatus(e.target.value as ComplaintStatus)}
-                    className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
+                    className="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white"
                   >
                     <option value="Menunggu">Menunggu</option>
                     <option value="Diproses">Diproses</option>
@@ -489,7 +489,7 @@ export default function AdminSection({
                   </select>
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-semibold text-slate-700">
+                  <label className="mb-1 block text-xs font-semibold text-slate-300">
                     Catatan Tindak Lanjut
                   </label>
                   <textarea
@@ -497,11 +497,11 @@ export default function AdminSection({
                     value={compNote}
                     onChange={(e) => setCompNote(e.target.value)}
                     placeholder="Contoh: Lampu jalan sudah diganti baru."
-                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900"
+                    className="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-semibold text-slate-700">
+                  <label className="mb-1 block text-xs font-semibold text-slate-300">
                     Upload Foto Hasil Perbaikan (Before-After)
                   </label>
                   <div className="flex items-center gap-3">
@@ -512,7 +512,7 @@ export default function AdminSection({
                         className="h-16 w-20 rounded-xl object-cover"
                       />
                     )}
-                    <label className="cursor-pointer rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-700">
+                    <label className="cursor-pointer rounded-xl border border-slate-700 bg-slate-800 px-3 py-2 text-xs font-bold text-slate-200">
                       {compUploading ? 'Mengupload...' : 'Pilih Foto Perbaikan'}
                       <input
                         type="file"
@@ -527,14 +527,14 @@ export default function AdminSection({
                   <button
                     type="button"
                     onClick={() => setEditingComplaint(null)}
-                    className="flex-1 rounded-xl border border-slate-300 py-2 text-sm font-semibold text-slate-700"
+                    className="flex-1 rounded-xl border border-slate-700 py-2 text-sm font-semibold text-slate-300"
                   >
                     Batal
                   </button>
                   <button
                     type="submit"
                     disabled={compUploading}
-                    className="flex-1 rounded-xl bg-emerald-600 py-2 text-sm font-bold text-white hover:bg-emerald-700"
+                    className="flex-1 rounded-xl bg-amber-400 py-2 text-sm font-bold text-slate-950 hover:bg-amber-300"
                   >
                     Simpan & Kirim Notif
                   </button>
@@ -550,14 +550,14 @@ export default function AdminSection({
         <div className="grid gap-6 lg:grid-cols-2">
           <form
             onSubmit={handleAddHouse}
-            className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs"
+            className="space-y-4 rounded-2xl border border-slate-800 bg-[#131a27] p-5 shadow-lg"
           >
-            <h3 className="flex items-center gap-2 text-base font-bold text-slate-900">
-              <UserPlus className="h-5 w-5 text-emerald-600" />
+            <h3 className="flex items-center gap-2 text-base font-bold text-white">
+              <UserPlus className="h-5 w-5 text-amber-400" />
               Tambah Akun Rumah Warga
             </h3>
             <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700">
+              <label className="mb-1 block text-xs font-semibold text-slate-300">
                 Kode Blok / No. Rumah
               </label>
               <input
@@ -565,12 +565,12 @@ export default function AdminSection({
                 value={newHouseCode}
                 onChange={(e) => setNewHouseCode(e.target.value.toUpperCase())}
                 placeholder="Contoh: B1-09"
-                className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm uppercase text-slate-900"
+                className="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm uppercase text-white"
                 required
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700">
+              <label className="mb-1 block text-xs font-semibold text-slate-300">
                 Nama Kepala Keluarga / Penghuni
               </label>
               <input
@@ -578,41 +578,41 @@ export default function AdminSection({
                 value={newResidentName}
                 onChange={(e) => setNewResidentName(e.target.value)}
                 placeholder="Contoh: Bpk. Agus Setiawan"
-                className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900"
+                className="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white"
                 required
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700">PIN Awal</label>
+              <label className="mb-1 block text-xs font-semibold text-slate-300">PIN Awal</label>
               <input
                 type="text"
                 value={newPin}
                 onChange={(e) => setNewPin(e.target.value)}
-                className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900"
+                className="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white"
                 required
               />
             </div>
             <button
               type="submit"
-              className="w-full rounded-xl bg-emerald-600 py-2.5 text-sm font-bold text-white hover:bg-emerald-700"
+              className="w-full rounded-xl bg-amber-400 py-2.5 text-sm font-bold text-slate-950 hover:bg-amber-300"
             >
               Tambah Rumah
             </button>
           </form>
 
-          <div className="space-y-2 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-            <h3 className="mb-3 text-base font-bold text-slate-900">Daftar Rumah Terdaftar</h3>
+          <div className="space-y-2 rounded-2xl border border-slate-800 bg-[#131a27] p-5 shadow-lg">
+            <h3 className="mb-3 text-base font-bold text-white">Daftar Rumah Terdaftar</h3>
             <div className="max-h-96 space-y-2 overflow-y-auto">
               {houses.map((h) => (
                 <div
                   key={h.id}
-                  className="flex items-center justify-between rounded-xl border border-slate-200 px-3 py-2.5 text-xs"
+                  className="flex items-center justify-between rounded-xl border border-slate-800 bg-slate-900/70 px-3 py-2.5 text-xs"
                 >
                   <div>
-                    <p className="font-bold text-slate-900">
+                    <p className="font-bold text-white">
                       {h.house_code} — {h.resident_name}
                     </p>
-                    <p className="text-slate-500">
+                    <p className="text-slate-400">
                       Role: {h.role} | RT: {h.has_voted_rt ? '✅' : '⏳'} | RW:{' '}
                       {h.has_voted_rw ? '✅' : '⏳'}
                     </p>
@@ -625,7 +625,7 @@ export default function AdminSection({
                           await resetHousePin(h.id, '123456');
                           setAdminMsg(`PIN ${h.house_code} direset ke 123456`);
                         }}
-                        className="rounded-lg border border-slate-200 px-2 py-1 font-semibold text-slate-600 hover:bg-slate-100"
+                        className="rounded-lg border border-slate-700 px-2 py-1 font-semibold text-slate-300 hover:bg-slate-800"
                       >
                         Reset PIN
                       </button>
@@ -635,7 +635,7 @@ export default function AdminSection({
                           await deleteHouse(h.id);
                           onRefresh();
                         }}
-                        className="rounded-lg border border-rose-200 p-1.5 text-rose-600 hover:bg-rose-50"
+                        className="rounded-lg border border-rose-500/30 p-1.5 text-rose-400 hover:bg-rose-500/15"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
@@ -651,10 +651,10 @@ export default function AdminSection({
       {/* TAB 4: PENGATURAN & PENGUMUMAN WEB */}
       {subTab === 'settings' && (
         <div className="grid gap-6 lg:grid-cols-2">
-          <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-            <h3 className="text-base font-bold text-slate-900">Kontrol Pemilihan RT/RW</h3>
-            <label className="flex items-center justify-between rounded-xl border border-slate-200 p-3">
-              <span className="text-sm font-semibold text-slate-800">Buka Pemilihan Ketua RT</span>
+          <div className="space-y-4 rounded-2xl border border-slate-800 bg-[#131a27] p-5 shadow-lg">
+            <h3 className="text-base font-bold text-white">Kontrol Pemilihan RT/RW</h3>
+            <label className="flex items-center justify-between rounded-xl border border-slate-800 bg-slate-900/70 p-3">
+              <span className="text-sm font-semibold text-slate-200">Buka Pemilihan Ketua RT</span>
               <input
                 type="checkbox"
                 checked={settings.is_rt_open}
@@ -662,11 +662,11 @@ export default function AdminSection({
                   await updateSettings({ is_rt_open: e.target.checked });
                   onRefresh();
                 }}
-                className="h-5 w-5 accent-emerald-600"
+                className="h-5 w-5 accent-amber-400"
               />
             </label>
-            <label className="flex items-center justify-between rounded-xl border border-slate-200 p-3">
-              <span className="text-sm font-semibold text-slate-800">Buka Pemilihan Ketua RW</span>
+            <label className="flex items-center justify-between rounded-xl border border-slate-800 bg-slate-900/70 p-3">
+              <span className="text-sm font-semibold text-slate-200">Buka Pemilihan Ketua RW</span>
               <input
                 type="checkbox"
                 checked={settings.is_rw_open}
@@ -674,13 +674,13 @@ export default function AdminSection({
                   await updateSettings({ is_rw_open: e.target.checked });
                   onRefresh();
                 }}
-                className="h-5 w-5 accent-emerald-600"
+                className="h-5 w-5 accent-amber-400"
               />
             </label>
-            <label className="flex items-center justify-between rounded-xl border border-slate-200 p-3">
+            <label className="flex items-center justify-between rounded-xl border border-slate-800 bg-slate-900/70 p-3">
               <div>
-                <p className="text-sm font-semibold text-slate-800">Tampilkan Grafik Suara Live</p>
-                <p className="text-xs text-slate-500">
+                <p className="text-sm font-semibold text-slate-200">Tampilkan Grafik Suara Live</p>
+                <p className="text-xs text-slate-400">
                   Jika dimatikan, warga hanya melihat jumlah rumah yang sudah memilih sampai hasil
                   dibuka.
                 </p>
@@ -692,17 +692,17 @@ export default function AdminSection({
                   await updateSettings({ show_live_results: e.target.checked });
                   onRefresh();
                 }}
-                className="h-5 w-5 accent-emerald-600"
+                className="h-5 w-5 accent-amber-400"
               />
             </label>
           </div>
 
           <form
             onSubmit={handleSendAnnouncement}
-            className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs"
+            className="space-y-4 rounded-2xl border border-slate-800 bg-[#131a27] p-5 shadow-lg"
           >
-            <h3 className="flex items-center gap-2 text-base font-bold text-slate-900">
-              <Megaphone className="h-5 w-5 text-emerald-600" />
+            <h3 className="flex items-center gap-2 text-base font-bold text-white">
+              <Megaphone className="h-5 w-5 text-amber-400" />
               Kirim Notifikasi Pengumuman ke Web Warga
             </h3>
             <input
@@ -710,7 +710,7 @@ export default function AdminSection({
               value={annTitle}
               onChange={(e) => setAnnTitle(e.target.value)}
               placeholder="Judul Pengumuman"
-              className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900"
+              className="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white"
               required
             />
             <textarea
@@ -718,12 +718,12 @@ export default function AdminSection({
               value={annMsg}
               onChange={(e) => setAnnMsg(e.target.value)}
               placeholder="Isi pengumuman untuk semua warga..."
-              className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900"
+              className="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white"
               required
             />
             <button
               type="submit"
-              className="w-full rounded-xl bg-slate-900 py-2.5 text-sm font-bold text-white hover:bg-slate-800"
+              className="w-full rounded-xl bg-amber-400 py-2.5 text-sm font-bold text-slate-950 hover:bg-amber-300"
             >
               Kirim ke Lonceng Notifikasi Semua Warga
             </button>
