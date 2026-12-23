@@ -63,7 +63,7 @@ export default function Navbar({
             <h1 className="text-sm font-bold tracking-tight text-white sm:text-base">
               {clusterName}
             </h1>
-            <p className="text-[11px] text-slate-400">Pemilihan RT/RW & Keluhan Warga</p>
+            <p className="text-[11px] text-slate-400">Satu Pintu Layanan & Aspirasi Warga Cluster</p>
           </div>
         </div>
 

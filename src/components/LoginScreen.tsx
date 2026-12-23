@@ -75,7 +75,7 @@ export default function LoginScreen({ clusterName, onSuccessLogin }: LoginScreen
             </div>
             <div>
               <h1 className="text-base font-bold tracking-tight text-white">{clusterName}</h1>
-              <p className="text-xs text-slate-300">Portal Pemilihan RT/RW, Keluhan & Kas Warga</p>
+              <p className="text-xs text-slate-300">Satu Pintu Layanan & Aspirasi Warga Cluster</p>
             </div>
           </div>
         </div>

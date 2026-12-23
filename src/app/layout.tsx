@@ -13,9 +13,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'Portal Warga Cluster — Pemilihan RT/RW Live & Keluhan Warga',
+  title: 'WargaCove • XYZ Park Serpong',
   description:
-    'Aplikasi web portal warga cluster untuk E-Voting RT/RW transparan secara live dan pelaporan keluhan warga.',
+    'Satu Pintu Layanan & Aspirasi Warga Cluster XYZ Park Serpong — Pemilihan RT/RW Live, Keluhan Warga & Kas Warga.',
 };
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
