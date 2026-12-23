@@ -152,33 +152,41 @@ export default function ComplaintSection({
   return (
     <div className="space-y-6">
       {/* Header Keluhan */}
-      <div className="flex flex-col justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs sm:flex-row sm:items-center">
-        <div>
-          <h2 className="text-xl font-bold text-slate-900">Lapor & Keluhan Warga Cluster</h2>
-          <p className="text-sm text-slate-500">
-            Laporkan masalah keamanan, kebersihan, atau fasilitas umum lengkap dengan foto bukti.
-          </p>
-        </div>
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 p-6 text-white shadow-lg sm:p-8">
+        <div className="pointer-events-none absolute -right-12 -top-12 h-52 w-52 rounded-full bg-emerald-500/20 blur-2xl" />
+        <div className="relative flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+          <div>
+            <span className="inline-block rounded-full bg-white/15 px-3 py-1 text-xs font-bold text-emerald-300">
+              LAYANAN WARGA CLUSTER
+            </span>
+            <h2 className="mt-2 text-2xl font-extrabold tracking-tight">
+              Lapor & Keluhan Warga
+            </h2>
+            <p className="mt-1 text-sm text-slate-300">
+              Laporkan masalah keamanan, kebersihan, atau fasilitas umum lengkap dengan foto bukti.
+            </p>
+          </div>
 
-        {currentHouse ? (
-          <button
-            type="button"
-            onClick={() => setShowForm((prev) => !prev)}
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white shadow-xs transition hover:bg-emerald-700"
-          >
-            {showForm ? <X className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
-            {showForm ? 'Tutup Form' : 'Buat Keluhan Baru'}
-          </button>
-        ) : (
-          <button
-            type="button"
-            onClick={onOpenLogin}
-            className="inline-flex items-center justify-center gap-2 rounded-xl border border-emerald-600 bg-emerald-50 px-4 py-2.5 text-sm font-bold text-emerald-700 hover:bg-emerald-100"
-          >
-            <Lock className="h-4 w-4" />
-            Masuk untuk Melapor
-          </button>
-        )}
+          {currentHouse ? (
+            <button
+              type="button"
+              onClick={() => setShowForm((prev) => !prev)}
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-500 px-5 py-3 text-sm font-bold text-white shadow-md shadow-emerald-500/20 transition hover:bg-emerald-600"
+            >
+              {showForm ? <X className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
+              {showForm ? 'Tutup Form' : 'Buat Keluhan Baru'}
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={onOpenLogin}
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-bold text-slate-900 shadow-sm transition hover:bg-slate-100"
+            >
+              <Lock className="h-4 w-4" />
+              Masuk untuk Melapor
+            </button>
+          )}
+        </div>
       </div>
 
       {/* Form Buat Keluhan */}
