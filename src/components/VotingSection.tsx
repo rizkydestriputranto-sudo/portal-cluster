@@ -40,6 +40,7 @@ export default function VotingSection({
 }: VotingSectionProps) {
   const [electionType, setElectionType] = useState<ElectionType>('RT');
   const [confirmCandidate, setConfirmCandidate] = useState<Candidate | null>(null);
+  const [voteComment, setVoteComment] = useState('');
   const [votingBusy, setVotingBusy] = useState(false);
   const [receiptCode, setReceiptCode] = useState<string | null>(null);
   const [voteError, setVoteError] = useState('');
@@ -75,13 +76,15 @@ export default function VotingSection({
         currentHouse.house_code,
         currentPin,
         electionType,
-        confirmCandidate.id
+        confirmCandidate.id,
+        voteComment
       );
       if (!res.ok) {
         setVoteError(res.error || 'Gagal menyimpan suara.');
       } else {
         setReceiptCode(res.receipt_code || null);
         setConfirmCandidate(null);
+        setVoteComment('');
         onVoteSuccess();
       }
     } finally {
@@ -459,6 +462,18 @@ export default function VotingSection({
               </strong>{' '}
               sebagai Ketua {electionType}. Pilihan tidak dapat diubah setelah dikirim.
             </p>
+            <div className="mt-4">
+              <label className="mb-1.5 block text-xs font-semibold text-slate-300">
+                Komentar / Harapan Warga (Opsional)
+              </label>
+              <textarea
+                rows={3}
+                value={voteComment}
+                onChange={(e) => setVoteComment(e.target.value)}
+                placeholder="Tulis pesan atau harapan untuk kandidat terpilih (dibaca oleh Admin)..."
+                className="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white placeholder:text-slate-500 focus:border-amber-400 focus:outline-none"
+              />
+            </div>
             {voteError && (
               <p className="mt-3 rounded-lg bg-rose-500/15 p-2.5 text-xs font-medium text-rose-300">
                 {voteError}

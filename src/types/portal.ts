@@ -42,6 +42,7 @@ export interface VoteRecord {
   election_type: ElectionType;
   candidate_id: string;
   receipt_code: string;
+  comment?: string | null;
   created_at: string;
 }
 

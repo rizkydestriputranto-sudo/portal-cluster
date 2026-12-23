@@ -4,6 +4,7 @@ import { useState } from 'react';
 import {
   Camera,
   Megaphone,
+  MessageSquareText,
   Pencil,
   Plus,
   Settings,
@@ -30,11 +31,13 @@ import {
   ElectionSettings,
   ElectionType,
   House,
+  VoteRecord,
 } from '@/types/portal';
 
 interface AdminSectionProps {
   settings: ElectionSettings;
   candidates: Candidate[];
+  votes: VoteRecord[];
   complaints: Complaint[];
   houses: House[];
   onRefresh: () => void;
@@ -43,13 +46,15 @@ interface AdminSectionProps {
 export default function AdminSection({
   settings,
   candidates,
+  votes,
   complaints,
   houses,
   onRefresh,
 }: AdminSectionProps) {
-  const [subTab, setSubTab] = useState<'candidates' | 'complaints' | 'houses' | 'settings'>(
+  const [subTab, setSubTab] = useState<'candidates' | 'comments' | 'complaints' | 'houses' | 'settings'>(
     'candidates'
   );
+  const voteComments = votes.filter((v) => v.comment && v.comment.trim().length > 0);
 
   // Candidate Form State
   const [editingId, setEditingId] = useState<string | undefined>(undefined);
@@ -194,6 +199,7 @@ export default function AdminSection({
       <div className="flex flex-wrap gap-2 rounded-2xl border border-slate-800 bg-[#131a27] p-3 shadow-lg">
         {[
           { id: 'candidates', label: 'Kelola & Upload Kandidat', icon: Plus },
+          { id: 'comments', label: `Komentar Pemilih (${voteComments.length})`, icon: MessageSquareText },
           { id: 'complaints', label: `Keluhan Masuk (${complaints.length})`, icon: Wrench },
           { id: 'houses', label: `Data Rumah (${houses.length})`, icon: Users },
           { id: 'settings', label: 'Pengaturan & Pengumuman', icon: Settings },
@@ -431,7 +437,51 @@ export default function AdminSection({
         </div>
       )}
 
-      {/* TAB 2: KELOLA KELUHAN WARGA */}
+      {/* TAB 2: KOMENTAR PEMILIH */}
+      {subTab === 'comments' && (
+        <div className="space-y-3 rounded-2xl border border-slate-800 bg-[#131a27] p-5 shadow-lg">
+          <h3 className="text-base font-bold text-white">
+            Komentar & Harapan Warga Saat Memilih ({voteComments.length})
+          </h3>
+          {voteComments.length === 0 ? (
+            <p className="py-8 text-center text-sm text-slate-500">
+              Belum ada komentar dari pemilih.
+            </p>
+          ) : (
+            <div className="space-y-3">
+              {voteComments.map((v) => {
+                const cand = candidates.find((c) => c.id === v.candidate_id);
+                return (
+                  <div
+                    key={v.id}
+                    className="rounded-xl border border-slate-800 bg-slate-900/70 p-4"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <span className="rounded bg-amber-400/20 px-2 py-0.5 font-mono text-xs font-bold text-amber-300">
+                          {v.receipt_code}
+                        </span>
+                        <span className="text-xs font-semibold text-slate-300">
+                          Pemilihan {v.election_type} • Memilih{' '}
+                          <strong className="text-white">
+                            No. 0{cand?.candidate_number ?? '?'} ({cand?.name ?? '-'})
+                          </strong>
+                        </span>
+                      </div>
+                      <span className="text-[11px] text-slate-500">
+                        {new Date(v.created_at).toLocaleString('id-ID')}
+                      </span>
+                    </div>
+                    <p className="mt-2 text-sm leading-relaxed text-slate-200">{v.comment}</p>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* TAB 3: KELOLA KELUHAN WARGA */}
       {subTab === 'complaints' && (
         <div className="space-y-4">
           {complaints.map((c) => (

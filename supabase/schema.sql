@@ -50,6 +50,7 @@ create table if not exists public.votes (
   election_type text not null check (election_type in ('RT', 'RW')),
   candidate_id uuid not null references public.candidates(id) on delete cascade,
   receipt_code text unique not null,
+  comment text,
   created_at timestamptz not null default now()
 );
 
@@ -89,7 +90,8 @@ create or replace function public.cast_vote(
   p_house_code text,
   p_pin text,
   p_election_type text,
-  p_candidate_id uuid
+  p_candidate_id uuid,
+  p_comment text default null
 )
 returns jsonb
 language plpgsql
@@ -122,8 +124,8 @@ begin
 
   v_receipt := '#V-' || upper(substr(md5(random()::text || clock_timestamp()::text), 1, 6));
 
-  insert into public.votes (election_type, candidate_id, receipt_code)
-  values (p_election_type, p_candidate_id, v_receipt);
+  insert into public.votes (election_type, candidate_id, receipt_code, comment)
+  values (p_election_type, p_candidate_id, v_receipt, nullif(trim(coalesce(p_comment, '')), ''));
 
   if p_election_type = 'RT' then
     update public.houses set has_voted_rt = true, voted_rt_at = now() where id = v_house.id;

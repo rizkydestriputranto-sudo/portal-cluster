@@ -148,6 +148,7 @@ export default function HomePage() {
           <AdminSection
             settings={data.settings}
             candidates={data.candidates}
+            votes={data.votes}
             complaints={data.complaints}
             houses={data.houses}
             onRefresh={loadData}

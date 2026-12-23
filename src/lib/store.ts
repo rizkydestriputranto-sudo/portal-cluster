@@ -326,14 +326,18 @@ export async function castVote(
   houseCode: string,
   pin: string,
   electionType: ElectionType,
-  candidateId: string
+  candidateId: string,
+  comment?: string
 ): Promise<{ ok: boolean; receipt_code?: string; error?: string }> {
+  const cleanComment = comment?.trim() || null;
+
   if (isSupabaseConfigured && supabase) {
     const { data, error } = await supabase.rpc('cast_vote', {
       p_house_code: houseCode,
       p_pin: pin,
       p_election_type: electionType,
       p_candidate_id: candidateId,
+      p_comment: cleanComment,
     });
     if (error) return { ok: false, error: error.message };
     return data as { ok: boolean; receipt_code?: string; error?: string };
@@ -364,6 +368,7 @@ export async function castVote(
     election_type: electionType,
     candidate_id: candidateId,
     receipt_code: receipt,
+    comment: cleanComment,
     created_at: nowIso(),
   });
 
