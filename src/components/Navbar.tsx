@@ -10,10 +10,11 @@ import {
   MessageSquareWarning,
   ShieldCheck,
   Vote,
+  Wallet,
 } from 'lucide-react';
 import { House, WebNotification } from '@/types/portal';
 
-export type ActiveTab = 'voting' | 'complaints' | 'admin';
+export type ActiveTab = 'voting' | 'complaints' | 'cash' | 'admin';
 
 interface NavbarProps {
   clusterName: string;
@@ -92,6 +93,19 @@ export default function Navbar({
           >
             <MessageSquareWarning className="h-3.5 w-3.5" />
             Keluhan Warga
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onTabChange('cash')}
+            className={`flex items-center gap-2 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition ${
+              activeTab === 'cash'
+                ? 'bg-slate-800 text-white shadow-xs'
+                : 'text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            <Wallet className="h-3.5 w-3.5" />
+            Kas Warga
           </button>
 
           {currentHouse?.role === 'admin' && (
@@ -237,6 +251,19 @@ export default function Navbar({
         >
           <MessageSquareWarning className="h-3.5 w-3.5" />
           Keluhan
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onTabChange('cash')}
+          className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition ${
+            activeTab === 'cash'
+              ? 'bg-slate-800 text-white'
+              : 'bg-[#131a27] text-slate-400'
+          }`}
+        >
+          <Wallet className="h-3.5 w-3.5" />
+          Kas
         </button>
 
         {currentHouse?.role === 'admin' && (

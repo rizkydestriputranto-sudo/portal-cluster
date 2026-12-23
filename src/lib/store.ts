@@ -1,5 +1,6 @@
 import {
   Candidate,
+  CashEntry,
   Complaint,
   ComplaintStatus,
   ElectionSettings,
@@ -18,6 +19,7 @@ export interface PortalState {
   votes: VoteRecord[];
   complaints: Complaint[];
   notifications: WebNotification[];
+  cashLedger: CashEntry[];
 }
 
 const DEMO_STORAGE_KEY = 'portal_cluster_demo_v1';
@@ -193,6 +195,30 @@ function createInitialDemoState(): PortalState {
         created_at: now,
       },
     ],
+    cashLedger: [
+      {
+        id: uid(),
+        type: 'Masuk',
+        title: 'Iuran Kas Bulanan Warga (Desember)',
+        category: 'Iuran Warga',
+        amount: 2400000,
+        transaction_date: now.slice(0, 10),
+        note: 'Setoran 24 rumah @ Rp 100.000',
+        receipt_url: null,
+        created_at: now,
+      },
+      {
+        id: uid(),
+        type: 'Keluar',
+        title: 'Perbaikan Lampu PJU & Taman Blok A1',
+        category: 'Fasum & Listrik',
+        amount: 450000,
+        transaction_date: now.slice(0, 10),
+        note: 'Penggantian 3 unit bohlam LED + jasa teknisi',
+        receipt_url: null,
+        created_at: now,
+      },
+    ],
   };
 }
 
@@ -225,13 +251,14 @@ function saveDemoState(state: PortalState) {
 
 export async function fetchAllData(): Promise<PortalState> {
   if (isSupabaseConfigured && supabase) {
-    const [housesRes, settingsRes, candidatesRes, votesRes, complaintsRes, notifRes] = await Promise.all([
+    const [housesRes, settingsRes, candidatesRes, votesRes, complaintsRes, notifRes, cashRes] = await Promise.all([
       supabase.from('houses').select('id,house_code,resident_name,role,has_voted_rt,has_voted_rw,voted_rt_at,voted_rw_at,created_at').order('house_code'),
       supabase.from('election_settings').select('*').eq('id', 1).single(),
       supabase.from('candidates').select('*').order('candidate_number'),
       supabase.from('votes').select('*').order('created_at', { ascending: false }),
       supabase.from('complaints').select('*').order('created_at', { ascending: false }),
       supabase.from('notifications').select('*').order('created_at', { ascending: false }).limit(50),
+      supabase.from('cash_ledger').select('*').order('transaction_date', { ascending: false }),
     ]);
 
     return {
@@ -241,6 +268,7 @@ export async function fetchAllData(): Promise<PortalState> {
       votes: (votesRes.data as VoteRecord[]) || [],
       complaints: (complaintsRes.data as Complaint[]) || [],
       notifications: (notifRes.data as WebNotification[]) || [],
+      cashLedger: (cashRes.data as CashEntry[]) || [],
     };
   }
 
@@ -257,6 +285,7 @@ export function subscribeRealtime(onUpdate: () => void): () => void {
       .on('postgres_changes', { event: '*', schema: 'public', table: 'election_settings' }, onUpdate)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'complaints' }, onUpdate)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'notifications' }, onUpdate)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'cash_ledger' }, onUpdate)
       .subscribe();
 
     return () => {
@@ -618,5 +647,34 @@ export async function pushAnnouncement(title: string, message: string): Promise<
     id: uid(),
     created_at: nowIso(),
   });
+  saveDemoState(state);
+}
+
+export async function createCashEntry(
+  input: Omit<CashEntry, 'id' | 'created_at'>
+): Promise<void> {
+  if (isSupabaseConfigured && supabase) {
+    const { error } = await supabase.from('cash_ledger').insert(input);
+    if (error) throw new Error(error.message);
+    return;
+  }
+  const state = getDemoState();
+  state.cashLedger = state.cashLedger || [];
+  state.cashLedger.unshift({
+    ...input,
+    id: uid(),
+    created_at: nowIso(),
+  });
+  saveDemoState(state);
+}
+
+export async function deleteCashEntry(id: string): Promise<void> {
+  if (isSupabaseConfigured && supabase) {
+    const { error } = await supabase.from('cash_ledger').delete().eq('id', id);
+    if (error) throw new Error(error.message);
+    return;
+  }
+  const state = getDemoState();
+  state.cashLedger = (state.cashLedger || []).filter((c) => c.id !== id);
   saveDemoState(state);
 }

@@ -5,7 +5,10 @@ import { isSupabaseConfigured, supabase } from './supabase';
  * Mengompres gambar di browser (~150KB, maks 1200px) agar hemat kuota storage gratis
  * dan cepat diupload lewat jaringan GSM.
  */
-export async function compressAndUploadImage(file: File, folder: 'candidates' | 'complaints' | 'resolutions'): Promise<string> {
+export async function compressAndUploadImage(
+  file: File,
+  folder: 'candidates' | 'complaints' | 'resolutions' | 'cash'
+): Promise<string> {
   const validTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/jpg'];
   if (!validTypes.includes(file.type)) {
     throw new Error('Format file harus JPG, PNG, atau WebP.');

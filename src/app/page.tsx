@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Info } from 'lucide-react';
 import AdminSection from '@/components/AdminSection';
+import CashSection from '@/components/CashSection';
 import ComplaintSection from '@/components/ComplaintSection';
 import LoginModal from '@/components/LoginModal';
 import Navbar, { ActiveTab } from '@/components/Navbar';
@@ -144,6 +145,8 @@ export default function HomePage() {
           />
         )}
 
+        {activeTab === 'cash' && <CashSection entries={data.cashLedger} />}
+
         {activeTab === 'admin' && currentHouse?.role === 'admin' && (
           <AdminSection
             settings={data.settings}
@@ -151,6 +154,7 @@ export default function HomePage() {
             votes={data.votes}
             complaints={data.complaints}
             houses={data.houses}
+            cashLedger={data.cashLedger}
             onRefresh={loadData}
           />
         )}

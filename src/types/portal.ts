@@ -72,3 +72,17 @@ export interface WebNotification {
   is_read: boolean;
   created_at: string;
 }
+
+export type CashType = 'Masuk' | 'Keluar';
+
+export interface CashEntry {
+  id: string;
+  type: CashType;
+  title: string;
+  category: string;
+  amount: number;
+  transaction_date: string;
+  note: string | null;
+  receipt_url: string | null;
+  created_at: string;
+}

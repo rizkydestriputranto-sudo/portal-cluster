@@ -83,6 +83,19 @@ create table if not exists public.notifications (
   created_at timestamptz not null default now()
 );
 
+-- 7. Tabel Kas Warga (Pemasukan & Pengeluaran Cluster)
+create table if not exists public.cash_ledger (
+  id uuid primary key default gen_random_uuid(),
+  type text not null check (type in ('Masuk', 'Keluar')),
+  title text not null,
+  category text not null,
+  amount bigint not null check (amount > 0),
+  transaction_date date not null default current_date,
+  note text,
+  receipt_url text,
+  created_at timestamptz not null default now()
+);
+
 -- ============================================================================
 -- RPC Function: Atomic Voting (Cek PIN, Anti Double-Vote, Simpan Anonim)
 -- ============================================================================
@@ -146,6 +159,7 @@ alter table public.candidates enable row level security;
 alter table public.votes enable row level security;
 alter table public.complaints enable row level security;
 alter table public.notifications enable row level security;
+alter table public.cash_ledger enable row level security;
 
 -- Policy terbuka untuk MVP Portal Cluster (kontrol akses dilakukan di aplikasi + RPC cast_vote)
 grant usage on schema public to anon, authenticated;
@@ -170,6 +184,9 @@ create policy "Allow all complaints" on public.complaints for all using (true) w
 drop policy if exists "Allow all notifications" on public.notifications;
 create policy "Allow all notifications" on public.notifications for all using (true) with check (true);
 
+drop policy if exists "Allow all cash_ledger" on public.cash_ledger;
+create policy "Allow all cash_ledger" on public.cash_ledger for all using (true) with check (true);
+
 -- ============================================================================
 -- Storage Bucket untuk Upload Foto Kandidat & Foto Keluhan
 -- ============================================================================
@@ -190,6 +207,7 @@ alter publication supabase_realtime add table public.candidates;
 alter publication supabase_realtime add table public.election_settings;
 alter publication supabase_realtime add table public.complaints;
 alter publication supabase_realtime add table public.notifications;
+alter publication supabase_realtime add table public.cash_ledger;
 
 -- ============================================================================
 -- Data Awal (Contoh Akun Admin & Rumah Warga)

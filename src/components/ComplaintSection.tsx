@@ -399,6 +399,8 @@ export default function ComplaintSection({
             const isMine =
               currentHouse && c.house_code.toUpperCase() === currentHouse.house_code.toUpperCase();
             const showIdentity = isMine || currentHouse?.role === 'admin';
+            const ticketCode = `#TK-${c.id.replace(/-/g, '').slice(0, 6).toUpperCase()}`;
+            const stepIndex = c.status === 'Selesai' ? 3 : c.status === 'Diproses' ? 2 : 1;
             return (
               <div
                 key={c.id}
@@ -407,11 +409,14 @@ export default function ComplaintSection({
                 <div>
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-1.5">
+                      <span className="rounded-md bg-amber-400/15 px-2 py-0.5 font-mono text-[11px] font-bold text-amber-300">
+                        {ticketCode}
+                      </span>
                       <span className="rounded-md bg-slate-800 px-2 py-0.5 text-[11px] font-bold text-slate-200">
                         {c.category}
                       </span>
                       {!c.is_public && (
-                        <span className="inline-flex items-center gap-1 rounded-md bg-amber-400/20 px-2 py-0.5 text-[10px] font-bold text-amber-300">
+                        <span className="inline-flex items-center gap-1 rounded-md bg-slate-800 px-2 py-0.5 text-[10px] font-bold text-slate-300">
                           <Lock className="h-3 w-3" />
                           Privat
                         </span>
@@ -420,7 +425,39 @@ export default function ComplaintSection({
                     {statusBadge(c.status)}
                   </div>
 
-                  <h4 className="mt-2.5 text-base font-bold text-white">{c.title}</h4>
+                  {/* Progress Tiket 3 Tahap */}
+                  <div className="mt-3 rounded-xl border border-slate-800 bg-slate-900/70 p-2.5">
+                    <div className="mb-1.5 flex justify-between text-[10px] font-semibold">
+                      <span className={stepIndex >= 1 ? 'text-amber-400' : 'text-slate-500'}>
+                        1. Menunggu
+                      </span>
+                      <span className={stepIndex >= 2 ? 'text-amber-400' : 'text-slate-500'}>
+                        2. Diproses
+                      </span>
+                      <span className={stepIndex >= 3 ? 'text-emerald-400' : 'text-slate-500'}>
+                        3. Selesai
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-3 gap-1.5">
+                      <div
+                        className={`h-1.5 rounded-full ${
+                          stepIndex >= 1 ? 'bg-amber-400' : 'bg-slate-800'
+                        }`}
+                      />
+                      <div
+                        className={`h-1.5 rounded-full ${
+                          stepIndex >= 2 ? 'bg-amber-400' : 'bg-slate-800'
+                        }`}
+                      />
+                      <div
+                        className={`h-1.5 rounded-full ${
+                          stepIndex >= 3 ? 'bg-emerald-400' : 'bg-slate-800'
+                        }`}
+                      />
+                    </div>
+                  </div>
+
+                  <h4 className="mt-3 text-base font-bold text-white">{c.title}</h4>
                   <p className="mt-1 text-sm text-slate-300">{c.description}</p>
 
                   <div className="mt-3 flex flex-wrap items-center gap-3 text-xs text-slate-400">

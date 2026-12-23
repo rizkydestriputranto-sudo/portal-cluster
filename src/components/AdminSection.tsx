@@ -11,11 +11,14 @@ import {
   Trash2,
   UserPlus,
   Users,
+  Wallet,
   Wrench,
 } from 'lucide-react';
 import {
+  createCashEntry,
   createHouse,
   deleteCandidate,
+  deleteCashEntry,
   deleteHouse,
   pushAnnouncement,
   resetHousePin,
@@ -26,6 +29,8 @@ import {
 import { compressAndUploadImage } from '@/lib/upload';
 import {
   Candidate,
+  CashEntry,
+  CashType,
   Complaint,
   ComplaintStatus,
   ElectionSettings,
@@ -40,6 +45,7 @@ interface AdminSectionProps {
   votes: VoteRecord[];
   complaints: Complaint[];
   houses: House[];
+  cashLedger: CashEntry[];
   onRefresh: () => void;
 }
 
@@ -49,11 +55,12 @@ export default function AdminSection({
   votes,
   complaints,
   houses,
+  cashLedger,
   onRefresh,
 }: AdminSectionProps) {
-  const [subTab, setSubTab] = useState<'candidates' | 'comments' | 'complaints' | 'houses' | 'settings'>(
-    'candidates'
-  );
+  const [subTab, setSubTab] = useState<
+    'candidates' | 'comments' | 'complaints' | 'cash' | 'houses' | 'settings'
+  >('candidates');
   const voteComments = votes.filter((v) => v.comment && v.comment.trim().length > 0);
 
   // Candidate Form State
@@ -84,6 +91,16 @@ export default function AdminSection({
   // Announcement State
   const [annTitle, setAnnTitle] = useState('');
   const [annMsg, setAnnMsg] = useState('');
+
+  // Cash Ledger Form State
+  const [cashType, setCashType] = useState<CashType>('Masuk');
+  const [cashTitle, setCashTitle] = useState('');
+  const [cashCategory, setCashCategory] = useState('Iuran Warga');
+  const [cashAmount, setCashAmount] = useState('');
+  const [cashDate, setCashDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [cashNote, setCashNote] = useState('');
+  const [cashReceipt, setCashReceipt] = useState<string | null>(null);
+  const [cashUploading, setCashUploading] = useState(false);
 
   async function handleCandidatePhoto(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -193,6 +210,48 @@ export default function AdminSection({
     onRefresh();
   }
 
+  async function handleCashReceiptPhoto(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setCashUploading(true);
+    try {
+      const url = await compressAndUploadImage(file, 'cash');
+      setCashReceipt(url);
+    } finally {
+      setCashUploading(false);
+      e.target.value = '';
+    }
+  }
+
+  async function handleAddCashEntry(e: React.FormEvent) {
+    e.preventDefault();
+    setAdminMsg('');
+    const numAmount = Number(cashAmount);
+    if (!numAmount || numAmount <= 0) {
+      setAdminMsg('Nominal harus lebih dari 0.');
+      return;
+    }
+    try {
+      await createCashEntry({
+        type: cashType,
+        title: cashTitle.trim(),
+        category: cashCategory.trim(),
+        amount: numAmount,
+        transaction_date: cashDate,
+        note: cashNote.trim() || null,
+        receipt_url: cashReceipt,
+      });
+      setCashTitle('');
+      setCashAmount('');
+      setCashNote('');
+      setCashReceipt(null);
+      setAdminMsg('Catatan kas warga berhasil ditambahkan!');
+      onRefresh();
+    } catch (err) {
+      setAdminMsg(err instanceof Error ? err.message : 'Gagal menyimpan transaksi kas.');
+    }
+  }
+
   return (
     <div className="space-y-6">
       {/* Sub-navigation */}
@@ -201,6 +260,7 @@ export default function AdminSection({
           { id: 'candidates', label: 'Kelola & Upload Kandidat', icon: Plus },
           { id: 'comments', label: `Komentar Pemilih (${voteComments.length})`, icon: MessageSquareText },
           { id: 'complaints', label: `Keluhan Masuk (${complaints.length})`, icon: Wrench },
+          { id: 'cash', label: `Kas Warga (${cashLedger.length})`, icon: Wallet },
           { id: 'houses', label: `Data Rumah (${houses.length})`, icon: Users },
           { id: 'settings', label: 'Pengaturan & Pengumuman', icon: Settings },
         ].map((item) => {
@@ -296,15 +356,15 @@ export default function AdminSection({
               </div>
             </div>
 
-            {/* Upload Foto Kandidat Manual */}
+            {/* Upload / Ganti / Hapus Foto Kandidat Manual */}
             <div>
               <label className="mb-1.5 block text-xs font-semibold text-slate-300">
                 Upload Foto Profil Kandidat
               </label>
-              <div className="flex items-center gap-4">
+              <div className="flex flex-wrap items-center gap-3">
                 <div className="h-20 w-20 overflow-hidden rounded-2xl border border-slate-700 bg-slate-900">
                   {candPhoto ? (
-                    <img src={candPhoto} alt="Preview" className="h-full w-full object-cover" />
+                    <img src={candPhoto} alt="Preview" className="h-full w-full object-cover object-top" />
                   ) : (
                     <div className="flex h-full w-full items-center justify-center text-xs text-slate-500">
                       No Foto
@@ -313,7 +373,7 @@ export default function AdminSection({
                 </div>
                 <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-slate-700 bg-slate-800 px-3.5 py-2 text-xs font-bold text-slate-200 hover:bg-slate-700">
                   <Camera className="h-4 w-4 text-amber-400" />
-                  {candUploading ? 'Mengupload...' : 'Pilih Foto dari HP/PC'}
+                  {candUploading ? 'Mengupload...' : candPhoto ? 'Ganti Foto' : 'Pilih Foto dari HP/PC'}
                   <input
                     type="file"
                     accept="image/jpeg,image/png,image/webp"
@@ -322,6 +382,16 @@ export default function AdminSection({
                     className="hidden"
                   />
                 </label>
+                {candPhoto && (
+                  <button
+                    type="button"
+                    onClick={() => setCandPhoto(null)}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs font-bold text-rose-300 hover:bg-rose-500/20"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                    Hapus Foto
+                  </button>
+                )}
               </div>
             </div>
 
@@ -554,7 +624,7 @@ export default function AdminSection({
                   <label className="mb-1 block text-xs font-semibold text-slate-300">
                     Upload Foto Hasil Perbaikan (Before-After)
                   </label>
-                  <div className="flex items-center gap-3">
+                  <div className="flex flex-wrap items-center gap-3">
                     {compPhoto && (
                       <img
                         src={compPhoto}
@@ -562,8 +632,8 @@ export default function AdminSection({
                         className="h-16 w-20 rounded-xl object-cover"
                       />
                     )}
-                    <label className="cursor-pointer rounded-xl border border-slate-700 bg-slate-800 px-3 py-2 text-xs font-bold text-slate-200">
-                      {compUploading ? 'Mengupload...' : 'Pilih Foto Perbaikan'}
+                    <label className="cursor-pointer rounded-xl border border-slate-700 bg-slate-800 px-3 py-2 text-xs font-bold text-slate-200 hover:bg-slate-700">
+                      {compUploading ? 'Mengupload...' : compPhoto ? 'Ganti Foto' : 'Pilih Foto Perbaikan'}
                       <input
                         type="file"
                         accept="image/jpeg,image/png,image/webp"
@@ -571,6 +641,15 @@ export default function AdminSection({
                         className="hidden"
                       />
                     </label>
+                    {compPhoto && (
+                      <button
+                        type="button"
+                        onClick={() => setCompPhoto(null)}
+                        className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs font-bold text-rose-300 hover:bg-rose-500/20"
+                      >
+                        Hapus Foto
+                      </button>
+                    )}
                   </div>
                 </div>
                 <div className="flex gap-2">
@@ -595,7 +674,186 @@ export default function AdminSection({
         </div>
       )}
 
-      {/* TAB 3: DATA RUMAH WARGA */}
+      {/* TAB 4: KELOLA KAS WARGA */}
+      {subTab === 'cash' && (
+        <div className="grid gap-6 lg:grid-cols-2">
+          <form
+            onSubmit={handleAddCashEntry}
+            className="space-y-4 rounded-2xl border border-slate-800 bg-[#131a27] p-5 shadow-lg"
+          >
+            <h3 className="flex items-center gap-2 text-base font-bold text-white">
+              <Wallet className="h-5 w-5 text-amber-400" />
+              Catat Transaksi Kas Warga
+            </h3>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-slate-300">Jenis</label>
+                <select
+                  value={cashType}
+                  onChange={(e) => setCashType(e.target.value as CashType)}
+                  className="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white"
+                >
+                  <option value="Masuk">Pemasukan (+)</option>
+                  <option value="Keluar">Pengeluaran (-)</option>
+                </select>
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-slate-300">Tanggal</label>
+                <input
+                  type="date"
+                  value={cashDate}
+                  onChange={(e) => setCashDate(e.target.value)}
+                  className="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white"
+                  required
+                />
+              </div>
+            </div>
+
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-slate-300">Kategori</label>
+                <input
+                  type="text"
+                  value={cashCategory}
+                  onChange={(e) => setCashCategory(e.target.value)}
+                  placeholder="Contoh: Iuran Warga / Listrik / Kebersihan"
+                  className="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white"
+                  required
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-slate-300">
+                  Nominal (Rp)
+                </label>
+                <input
+                  type="number"
+                  min={1000}
+                  value={cashAmount}
+                  onChange={(e) => setCashAmount(e.target.value)}
+                  placeholder="Contoh: 150000"
+                  className="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white"
+                  required
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-slate-300">
+                Judul / Keterangan Singkat
+              </label>
+              <input
+                type="text"
+                value={cashTitle}
+                onChange={(e) => setCashTitle(e.target.value)}
+                placeholder="Contoh: Iuran IPL Desember / Beli Lampu Jalan"
+                className="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white"
+                required
+              />
+            </div>
+
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-slate-300">
+                Catatan Tambahan (Opsional)
+              </label>
+              <textarea
+                rows={2}
+                value={cashNote}
+                onChange={(e) => setCashNote(e.target.value)}
+                placeholder="Detail transaksi..."
+                className="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white"
+              />
+            </div>
+
+            <div>
+              <label className="mb-1.5 block text-xs font-semibold text-slate-300">
+                Upload Foto Nota / Bukti (Opsional)
+              </label>
+              <div className="flex flex-wrap items-center gap-3">
+                {cashReceipt && (
+                  <img
+                    src={cashReceipt}
+                    alt="Nota"
+                    className="h-16 w-20 rounded-xl border border-slate-700 object-cover"
+                  />
+                )}
+                <label className="cursor-pointer rounded-xl border border-slate-700 bg-slate-800 px-3 py-2 text-xs font-bold text-slate-200 hover:bg-slate-700">
+                  {cashUploading ? 'Mengupload...' : cashReceipt ? 'Ganti Nota' : 'Upload Foto Nota'}
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    disabled={cashUploading}
+                    onChange={handleCashReceiptPhoto}
+                    className="hidden"
+                  />
+                </label>
+                {cashReceipt && (
+                  <button
+                    type="button"
+                    onClick={() => setCashReceipt(null)}
+                    className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs font-bold text-rose-300 hover:bg-rose-500/20"
+                  >
+                    Hapus Foto
+                  </button>
+                )}
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              disabled={cashUploading}
+              className="w-full rounded-xl bg-amber-400 py-2.5 text-sm font-bold text-slate-950 hover:bg-amber-300 disabled:opacity-50"
+            >
+              Simpan Transaksi Kas
+            </button>
+          </form>
+
+          <div className="space-y-2 rounded-2xl border border-slate-800 bg-[#131a27] p-5 shadow-lg">
+            <h3 className="mb-3 text-base font-bold text-white">Riwayat Kas ({cashLedger.length})</h3>
+            <div className="max-h-[460px] space-y-2 overflow-y-auto">
+              {cashLedger.length === 0 ? (
+                <p className="py-6 text-center text-sm text-slate-500">Belum ada transaksi kas.</p>
+              ) : (
+                cashLedger.map((item) => (
+                  <div
+                    key={item.id}
+                    className="flex items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-900/70 px-3.5 py-2.5 text-xs"
+                  >
+                    <div>
+                      <span
+                        className={`mr-1.5 rounded px-1.5 py-0.5 text-[10px] font-bold ${
+                          item.type === 'Masuk'
+                            ? 'bg-emerald-500/15 text-emerald-400'
+                            : 'bg-rose-500/15 text-rose-400'
+                        }`}
+                      >
+                        {item.type}
+                      </span>
+                      <span className="text-slate-500">{item.transaction_date}</span>
+                      <p className="mt-1 font-bold text-white">{item.title}</p>
+                      <p className="text-amber-400 tabular-nums">
+                        Rp {Number(item.amount).toLocaleString('id-ID')}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        await deleteCashEntry(item.id);
+                        onRefresh();
+                      }}
+                      className="rounded-lg border border-rose-500/30 p-2 text-rose-400 hover:bg-rose-500/15"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* TAB 5: DATA RUMAH WARGA */}
       {subTab === 'houses' && (
         <div className="grid gap-6 lg:grid-cols-2">
           <form
