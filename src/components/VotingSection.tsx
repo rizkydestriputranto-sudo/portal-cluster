@@ -97,7 +97,7 @@ export default function VotingSection({
           <img
             src="/images/cluster-gate.jpg"
             alt={settings.cluster_name}
-            className="h-full w-full object-cover object-center"
+            className="h-full w-full object-cover object-top"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/45 to-slate-950/20" />
           <div className="absolute inset-x-0 bottom-8 flex flex-col justify-between gap-3 px-5 sm:flex-row sm:items-end sm:px-7">
