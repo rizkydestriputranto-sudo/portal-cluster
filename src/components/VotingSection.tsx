@@ -2,17 +2,11 @@
 
 import { useState } from 'react';
 import {
-  Activity,
-  Award,
   CheckCircle2,
   EyeOff,
-  Home,
   Lock,
   Receipt,
-  Sparkles,
   UserCheck,
-  Users,
-  Vote,
 } from 'lucide-react';
 import { castVote } from '@/lib/store';
 import {
@@ -97,47 +91,41 @@ export default function VotingSection({
 
   return (
     <div className="space-y-6">
-      {/* Hero Banner Modern */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-700 via-emerald-600 to-teal-700 p-6 text-white shadow-lg shadow-emerald-900/10 sm:p-8">
-        <div className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-white/10 blur-2xl" />
-        <div className="pointer-events-none absolute -bottom-20 left-1/3 h-56 w-56 rounded-full bg-teal-300/10 blur-2xl" />
-
-        <div className="relative flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
+      {/* Header Pemilihan */}
+      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs sm:p-6">
+        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-1 text-xs font-bold backdrop-blur-xs">
-                <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-300" />
-                LIVE TRANSPARAN
-              </span>
+            <div className="flex items-center gap-2">
               <span
-                className={`rounded-full px-3 py-1 text-xs font-bold ${
-                  isOpen
-                    ? 'bg-emerald-950/30 text-emerald-100 ring-1 ring-white/25'
-                    : 'bg-rose-500/80 text-white'
+                className={`inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-xs font-semibold ${
+                  isOpen ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'
                 }`}
               >
-                {isOpen ? 'Pemungutan Suara Dibuka' : 'Pemungutan Suara Ditutup'}
+                <span
+                  className={`h-1.5 w-1.5 rounded-full ${
+                    isOpen ? 'bg-emerald-600' : 'bg-slate-400'
+                  }`}
+                />
+                {isOpen ? 'Voting Dibuka' : 'Voting Ditutup'}
               </span>
+              <span className="text-xs font-medium text-slate-400">•</span>
+              <span className="text-xs font-medium text-slate-500">1 Rumah = 1 Suara</span>
             </div>
-            <h2 className="mt-3 text-2xl font-extrabold tracking-tight sm:text-3xl">
+            <h2 className="mt-2 text-2xl font-bold tracking-tight text-slate-900">
               Pemilihan Ketua {electionType}
             </h2>
-            <p className="mt-1 max-w-xl text-sm text-emerald-50/90">
-              Sistem E-Voting 1 Rumah = 1 Suara. Pilihan dirahasiakan, hasil & partisipasi warga
-              dapat dipantau langsung secara real-time.
-            </p>
           </div>
 
-          <div className="flex self-start rounded-2xl bg-black/20 p-1.5 backdrop-blur-xs sm:self-center">
+          <div className="flex self-start rounded-xl border border-slate-200 bg-slate-50 p-1 sm:self-center">
             {(['RT', 'RW'] as ElectionType[]).map((type) => (
               <button
                 key={type}
                 type="button"
                 onClick={() => setElectionType(type)}
-                className={`rounded-xl px-5 py-2.5 text-sm font-bold transition ${
+                className={`rounded-lg px-4 py-2 text-xs font-semibold transition sm:text-sm ${
                   electionType === type
-                    ? 'bg-white text-emerald-800 shadow-md'
-                    : 'text-emerald-50 hover:bg-white/10'
+                    ? 'bg-white text-slate-900 shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
                 Ketua {type}
@@ -146,210 +134,71 @@ export default function VotingSection({
           </div>
         </div>
 
-        {/* Stat Mini Cards */}
-        <div className="relative mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <div className="rounded-2xl bg-white/12 p-3.5 backdrop-blur-xs ring-1 ring-white/15">
-            <div className="flex items-center gap-2 text-xs font-medium text-emerald-100">
-              <Home className="h-4 w-4" />
-              Total Rumah
-            </div>
-            <p className="mt-1 text-2xl font-extrabold">{wargaHouses.length}</p>
+        {/* Ringkasan Angka */}
+        <div className="mt-5 grid grid-cols-2 gap-4 border-t border-slate-100 pt-4 sm:grid-cols-4">
+          <div>
+            <p className="text-xs font-medium text-slate-500">Total Rumah</p>
+            <p className="mt-0.5 text-xl font-bold tabular-nums text-slate-900">
+              {wargaHouses.length}
+            </p>
           </div>
-          <div className="rounded-2xl bg-white/12 p-3.5 backdrop-blur-xs ring-1 ring-white/15">
-            <div className="flex items-center gap-2 text-xs font-medium text-emerald-100">
-              <Vote className="h-4 w-4" />
-              Suara Masuk
-            </div>
-            <p className="mt-1 text-2xl font-extrabold">{totalVotes}</p>
+          <div>
+            <p className="text-xs font-medium text-slate-500">Suara Masuk</p>
+            <p className="mt-0.5 text-xl font-bold tabular-nums text-slate-900">{totalVotes}</p>
           </div>
-          <div className="rounded-2xl bg-white/12 p-3.5 backdrop-blur-xs ring-1 ring-white/15">
-            <div className="flex items-center gap-2 text-xs font-medium text-emerald-100">
-              <Users className="h-4 w-4" />
-              Partisipasi
-            </div>
-            <p className="mt-1 text-2xl font-extrabold">{participationPct}%</p>
+          <div>
+            <p className="text-xs font-medium text-slate-500">Partisipasi</p>
+            <p className="mt-0.5 text-xl font-bold tabular-nums text-emerald-700">
+              {participationPct}%
+            </p>
           </div>
-          <div className="rounded-2xl bg-white/12 p-3.5 backdrop-blur-xs ring-1 ring-white/15">
-            <div className="flex items-center gap-2 text-xs font-medium text-emerald-100">
-              <Sparkles className="h-4 w-4" />
-              Kandidat {electionType}
-            </div>
-            <p className="mt-1 text-2xl font-extrabold">{filteredCandidates.length}</p>
+          <div>
+            <p className="text-xs font-medium text-slate-500">Kandidat {electionType}</p>
+            <p className="mt-0.5 text-xl font-bold tabular-nums text-slate-900">
+              {filteredCandidates.length}
+            </p>
           </div>
         </div>
-      </div>
+      </section>
 
       {/* Bukti Resi Digital */}
       {receiptCode && (
-        <div className="flex flex-col justify-between gap-3 rounded-2xl border border-emerald-300 bg-emerald-50 p-4 shadow-xs sm:flex-row sm:items-center">
+        <div className="flex flex-col justify-between gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 sm:flex-row sm:items-center">
           <div className="flex items-start gap-3">
-            <CheckCircle2 className="mt-0.5 h-6 w-6 shrink-0 text-emerald-600" />
+            <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-700" />
             <div>
-              <h3 className="text-sm font-bold text-emerald-900">Suara Anda Berhasil Masuk!</h3>
+              <h3 className="text-sm font-bold text-emerald-950">Suara Anda Berhasil Dicatat</h3>
               <p className="text-xs text-emerald-800">
-                Simpan Kode Resi Digital Anda:{' '}
-                <strong className="rounded bg-emerald-200/70 px-1.5 py-0.5 font-mono">
-                  {receiptCode}
-                </strong>{' '}
-                untuk verifikasi di Daftar Audit Resi.
+                Kode resi digital Anda:{' '}
+                <strong className="font-mono font-bold">{receiptCode}</strong> (cek di Daftar Resi
+                Suara).
               </p>
             </div>
           </div>
           <button
             type="button"
             onClick={() => setReceiptCode(null)}
-            className="self-start rounded-xl bg-emerald-600 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-emerald-700 sm:self-center"
+            className="self-start rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800 sm:self-center"
           >
             Tutup
           </button>
         </div>
       )}
 
-      {/* Panel Live Count & Partisipasi */}
-      <div className="grid gap-5 lg:grid-cols-3">
-        <div className="rounded-3xl border border-slate-200/90 bg-white p-6 shadow-xs lg:col-span-2">
-          <div className="mb-5 flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2.5">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
-                <Activity className="h-5 w-5" />
-              </div>
-              <div>
-                <h3 className="text-base font-bold text-slate-900">Perolehan Suara Live</h3>
-                <p className="text-xs text-slate-500">{totalVotes} suara tercatat</p>
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={() => setShowAuditModal(true)}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-700 transition hover:bg-slate-100"
-            >
-              <Receipt className="h-3.5 w-3.5" />
-              Cek Resi Suara
-            </button>
-          </div>
-
-          {!settings.show_live_results && currentHouse?.role !== 'admin' ? (
-            <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-slate-50 py-10 text-center">
-              <EyeOff className="mb-2 h-8 w-8 text-slate-400" />
-              <p className="text-sm font-bold text-slate-700">
-                Hasil perolehan suara disembunyikan sementara oleh Panitia
-              </p>
-              <p className="mt-1 text-xs text-slate-500">
-                Akan dibuka serentak setelah jam pemungutan suara selesai.
-              </p>
-            </div>
-          ) : filteredCandidates.length === 0 ? (
-            <div className="rounded-2xl bg-slate-50 py-10 text-center">
-              <p className="text-sm font-medium text-slate-500">
-                Belum ada kandidat Ketua {electionType} yang didaftarkan.
-              </p>
-              <p className="mt-1 text-xs text-slate-400">
-                Admin dapat menambahkan kandidat & foto lewat menu Panel Admin.
-              </p>
-            </div>
-          ) : (
-            <div className="space-y-4">
-              {filteredCandidates.map((c) => {
-                const count = filteredVotes.filter((v) => v.candidate_id === c.id).length;
-                const pct = totalVotes > 0 ? Math.round((count / totalVotes) * 100) : 0;
-                return (
-                  <div key={c.id} className="rounded-2xl border border-slate-100 bg-slate-50/70 p-3.5">
-                    <div className="mb-2 flex items-center justify-between text-sm">
-                      <span className="font-bold text-slate-800">
-                        <span className="mr-1.5 inline-block rounded-md bg-emerald-100 px-1.5 py-0.5 text-xs font-extrabold text-emerald-800">
-                          0{c.candidate_number}
-                        </span>
-                        {c.name}
-                      </span>
-                      <span className="font-extrabold text-emerald-700">
-                        {count} suara ({pct}%)
-                      </span>
-                    </div>
-                    <div className="h-3 w-full overflow-hidden rounded-full bg-slate-200/80">
-                      <div
-                        className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-500 transition-all duration-500"
-                        style={{ width: `${pct}%` }}
-                      />
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </div>
-
-        {/* Partisipasi Rumah Live */}
-        <div className="rounded-3xl border border-slate-200/90 bg-white p-6 shadow-xs">
-          <div className="mb-4 flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
-              <Users className="h-5 w-5" />
-            </div>
-            <div>
-              <h3 className="text-base font-bold text-slate-900">Partisipasi Rumah</h3>
-              <p className="text-xs text-slate-500">Pemilih terverifikasi</p>
-            </div>
-          </div>
-
-          <div className="mb-2 flex items-baseline justify-between">
-            <span className="text-2xl font-extrabold text-slate-900">
-              {votedHouses.length} <span className="text-sm font-medium text-slate-400">/ {wargaHouses.length}</span>
-            </span>
-            <span className="rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-extrabold text-blue-700">
-              {participationPct}%
-            </span>
-          </div>
-          <div className="mb-4 h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
-            <div
-              className="h-full rounded-full bg-gradient-to-r from-blue-500 to-indigo-500 transition-all duration-500"
-              style={{ width: `${participationPct}%` }}
-            />
-          </div>
-
-          <p className="mb-2 text-[11px] font-bold uppercase tracking-wider text-slate-400">
-            Rumah Sudah Memilih
-          </p>
-          <div className="max-h-40 space-y-1.5 overflow-y-auto pr-1">
-            {votedHouses.length === 0 ? (
-              <p className="rounded-xl bg-slate-50 py-4 text-center text-xs text-slate-400">
-                Belum ada rumah yang memilih.
-              </p>
-            ) : (
-              votedHouses.map((h) => (
-                <div
-                  key={h.id}
-                  className="flex items-center justify-between rounded-xl bg-slate-50 px-3 py-2 text-xs"
-                >
-                  <span className="font-bold text-slate-700">Blok {h.house_code}</span>
-                  <span className="inline-flex items-center gap-1 font-semibold text-emerald-700">
-                    <UserCheck className="h-3.5 w-3.5" />
-                    Sudah Memilih
-                  </span>
-                </div>
-              ))
-            )}
-          </div>
-        </div>
-      </div>
-
-      {/* Daftar Kartu Kandidat (Profil di atas, Visi Misi di bawahnya) */}
-      <div>
-        <div className="mb-4 flex items-center gap-2">
-          <Award className="h-5 w-5 text-emerald-600" />
-          <h3 className="text-lg font-extrabold text-slate-900">
-            Daftar Kandidat Ketua {electionType}
-          </h3>
+      {/* Daftar Kandidat (Foto Besar + Visi Misi + Tombol Pilih) */}
+      <section>
+        <div className="mb-3 flex items-center justify-between">
+          <h3 className="text-base font-bold text-slate-900">Kandidat Ketua {electionType}</h3>
+          <span className="text-xs text-slate-500">Klik foto atau tombol untuk memilih</span>
         </div>
 
         {filteredCandidates.length === 0 ? (
-          <div className="rounded-3xl border border-dashed border-slate-300 bg-white p-12 text-center">
-            <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
-              <Award className="h-6 w-6" />
-            </div>
-            <p className="text-sm font-bold text-slate-700">
+          <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center">
+            <p className="text-sm font-semibold text-slate-700">
               Belum ada kandidat Ketua {electionType}
             </p>
             <p className="mt-1 text-xs text-slate-500">
-              Masuk sebagai Admin (`ADMIN`) untuk menambahkan kandidat beserta foto, visi, dan misi.
+              Admin dapat menambahkan kandidat & foto melalui menu Admin.
             </p>
           </div>
         ) : (
@@ -369,12 +218,12 @@ export default function VotingSection({
               };
 
               return (
-                <div
+                <article
                   key={c.id}
-                  className="group flex flex-col justify-between overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-sm transition hover:-translate-y-1 hover:border-emerald-400 hover:shadow-lg"
+                  className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs transition hover:border-slate-300 hover:shadow-md"
                 >
                   <div>
-                    {/* Foto Besar Kandidat di Atas (Bisa Diklik untuk Memilih) */}
+                    {/* Foto Besar Kandidat (Klik untuk Pilih) */}
                     <div
                       onClick={canClickVote ? handleCardAction : undefined}
                       role={canClickVote ? 'button' : undefined}
@@ -386,7 +235,7 @@ export default function VotingSection({
                             }
                           : undefined
                       }
-                      className={`relative h-56 w-full overflow-hidden bg-slate-100 ${
+                      className={`relative aspect-[4/3] w-full overflow-hidden bg-slate-100 ${
                         canClickVote ? 'cursor-pointer' : ''
                       }`}
                     >
@@ -394,133 +243,206 @@ export default function VotingSection({
                         <img
                           src={c.photo_url}
                           alt={c.name}
-                          className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                          className="h-full w-full object-cover object-top transition duration-300 group-hover:scale-[1.03]"
                         />
                       ) : (
-                        <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-emerald-100 via-teal-50 to-slate-100 text-emerald-700">
-                          <span className="text-5xl font-black opacity-40">
-                            0{c.candidate_number}
-                          </span>
-                          <span className="mt-1 text-xs font-semibold text-emerald-700/70">
-                            Foto Belum Diupload
-                          </span>
+                        <div className="flex h-full w-full items-center justify-center bg-slate-100 text-4xl font-bold text-slate-300">
+                          0{c.candidate_number}
                         </div>
                       )}
 
-                      {/* Nomor Urut Badge */}
-                      <span className="absolute left-3 top-3 rounded-xl bg-slate-900/90 px-3 py-1 text-xs font-extrabold text-white shadow-md backdrop-blur-xs">
-                        No. Urut 0{c.candidate_number}
+                      <span className="absolute left-3 top-3 rounded-lg bg-slate-900/90 px-2.5 py-1 text-xs font-bold text-white">
+                        No. 0{c.candidate_number}
                       </span>
-
-                      {/* Posisi Badge */}
-                      <span className="absolute right-3 top-3 rounded-full bg-emerald-600/95 px-2.5 py-1 text-[11px] font-bold text-white shadow-sm">
-                        Calon {c.election_type}
-                      </span>
-
-                      {/* Overlay Klik Foto */}
-                      {canClickVote && (
-                        <div className="absolute inset-x-0 bottom-0 flex items-center justify-center bg-gradient-to-t from-slate-950/80 via-slate-950/35 to-transparent p-3 pt-8 opacity-90 transition group-hover:opacity-100">
-                          <span className="rounded-full bg-emerald-500 px-3.5 py-1 text-xs font-bold text-white shadow-sm">
-                            {currentHouse
-                              ? `Klik Foto untuk Pilih 0${c.candidate_number}`
-                              : 'Klik untuk Masuk & Pilih'}
-                          </span>
-                        </div>
-                      )}
                     </div>
 
-                    {/* Nama & Blok */}
-                    <div className="border-b border-slate-100 px-5 pb-3 pt-4">
-                      <h4 className="text-lg font-extrabold text-slate-900">{c.name}</h4>
-                      <p className="text-xs font-semibold text-slate-500">
-                        Warga Blok {c.house_code}
-                      </p>
-                    </div>
-
-                    {/* Visi & Misi tepat di bawah profil */}
-                    <div className="space-y-3.5 p-5">
-                      <div className="rounded-2xl border border-emerald-100 bg-emerald-50/60 p-3.5">
-                        <p className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700">
-                          Visi
-                        </p>
-                        <p className="mt-1 text-sm leading-relaxed text-slate-800">{c.vision}</p>
+                    {/* Profil & Visi Misi di bawah foto */}
+                    <div className="p-5">
+                      <div className="border-b border-slate-100 pb-3">
+                        <h4 className="text-lg font-bold tracking-tight text-slate-900">
+                          {c.name}
+                        </h4>
+                        <p className="text-xs font-medium text-slate-500">Blok {c.house_code}</p>
                       </div>
 
-                      <div>
-                        <p className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
-                          Misi
-                        </p>
-                        <ul className="mt-2 space-y-1.5 text-sm text-slate-700">
-                          {c.mission
-                            .split('\n')
-                            .map((line) => line.trim())
-                            .filter(Boolean)
-                            .map((line, i) => (
-                              <li key={i} className="flex items-start gap-2.5">
-                                <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500" />
-                                <span>{line}</span>
-                              </li>
-                            ))}
-                        </ul>
+                      <div className="mt-4 space-y-3">
+                        <div>
+                          <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                            Visi
+                          </p>
+                          <p className="mt-1 text-sm leading-relaxed text-slate-700">{c.vision}</p>
+                        </div>
+
+                        <div>
+                          <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                            Misi
+                          </p>
+                          <ul className="mt-1.5 space-y-1 text-sm text-slate-700">
+                            {c.mission
+                              .split('\n')
+                              .map((line) => line.trim())
+                              .filter(Boolean)
+                              .map((line, i) => (
+                                <li key={i} className="flex items-start gap-2">
+                                  <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-emerald-600" />
+                                  <span>{line}</span>
+                                </li>
+                              ))}
+                          </ul>
+                        </div>
                       </div>
                     </div>
                   </div>
 
                   {/* Tombol Pilih */}
-                  <div className="border-t border-slate-100 bg-slate-50/60 p-4">
+                  <div className="border-t border-slate-100 p-4">
                     {!currentHouse ? (
                       <button
                         type="button"
                         onClick={onOpenLogin}
-                        className="flex w-full items-center justify-center gap-2 rounded-xl border border-emerald-600 bg-white py-2.5 text-sm font-bold text-emerald-700 transition hover:bg-emerald-50"
+                        className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white text-sm font-semibold text-slate-800 transition hover:bg-slate-50"
                       >
-                        <Lock className="h-4 w-4" />
-                        Masuk Akun Rumah untuk Memilih
+                        <Lock className="h-4 w-4 text-slate-500" />
+                        Masuk untuk Memilih
                       </button>
                     ) : currentHouse.role === 'admin' ? (
-                      <p className="text-center text-xs font-medium text-slate-400">
-                        Akun Admin hanya memantau, gunakan akun rumah warga untuk memilih.
+                      <p className="py-2 text-center text-xs text-slate-400">
+                        Akun Admin hanya memantau hasil
                       </p>
                     ) : hasVoted ? (
-                      <div className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-50 py-2.5 text-sm font-bold text-emerald-700">
+                      <div className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-emerald-50 text-sm font-semibold text-emerald-700">
                         <CheckCircle2 className="h-4 w-4" />
-                        Rumah Anda Sudah Memilih {electionType}
+                        Sudah Memilih {electionType}
                       </div>
                     ) : !isOpen ? (
-                      <div className="w-full rounded-xl bg-slate-200/70 py-2.5 text-center text-sm font-semibold text-slate-500">
-                        Pemilihan Sedang Ditutup
+                      <div className="flex min-h-11 w-full items-center justify-center rounded-xl bg-slate-100 text-sm font-medium text-slate-500">
+                        Voting Ditutup
                       </div>
                     ) : (
                       <button
                         type="button"
                         onClick={handleCardAction}
-                        className="w-full rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 py-3 text-sm font-bold text-white shadow-sm shadow-emerald-600/20 transition hover:from-emerald-700 hover:to-teal-700"
+                        className="min-h-11 w-full rounded-xl bg-emerald-600 text-sm font-semibold text-white transition hover:bg-emerald-700"
                       >
                         Pilih Kandidat 0{c.candidate_number}
                       </button>
                     )}
                   </div>
-                </div>
+                </article>
               );
             })}
           </div>
         )}
-      </div>
+      </section>
+
+      {/* Live Count & Daftar Rumah */}
+      <section className="grid gap-5 lg:grid-cols-3">
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs lg:col-span-2">
+          <div className="mb-4 flex items-center justify-between gap-2">
+            <div>
+              <h3 className="text-base font-bold text-slate-900">Perolehan Suara Live</h3>
+              <p className="text-xs text-slate-500">{totalVotes} suara masuk</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowAuditModal(true)}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+            >
+              <Receipt className="h-3.5 w-3.5" />
+              Cek Resi
+            </button>
+          </div>
+
+          {!settings.show_live_results && currentHouse?.role !== 'admin' ? (
+            <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 bg-slate-50 py-8 text-center">
+              <EyeOff className="mb-2 h-6 w-6 text-slate-400" />
+              <p className="text-sm font-semibold text-slate-700">
+                Hasil suara disembunyikan sementara
+              </p>
+              <p className="mt-0.5 text-xs text-slate-500">
+                Akan dibuka serentak setelah voting ditutup.
+              </p>
+            </div>
+          ) : filteredCandidates.length === 0 ? (
+            <p className="py-6 text-center text-xs text-slate-400">Belum ada data suara.</p>
+          ) : (
+            <div className="space-y-3.5">
+              {filteredCandidates.map((c) => {
+                const count = filteredVotes.filter((v) => v.candidate_id === c.id).length;
+                const pct = totalVotes > 0 ? Math.round((count / totalVotes) * 100) : 0;
+                return (
+                  <div key={c.id} className="space-y-1.5">
+                    <div className="flex items-center justify-between text-sm">
+                      <span className="font-semibold text-slate-800">
+                        0{c.candidate_number}. {c.name}
+                      </span>
+                      <span className="font-bold tabular-nums text-slate-900">
+                        {count} suara ({pct}%)
+                      </span>
+                    </div>
+                    <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
+                      <div
+                        className="h-full rounded-full bg-emerald-600 transition-all duration-500"
+                        style={{ width: `${pct}%` }}
+                      />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+          <div className="mb-3 flex items-baseline justify-between">
+            <h3 className="text-base font-bold text-slate-900">Rumah Sudah Memilih</h3>
+            <span className="text-xs font-bold tabular-nums text-emerald-700">
+              {votedHouses.length}/{wargaHouses.length}
+            </span>
+          </div>
+          <div className="mb-4 h-2 w-full overflow-hidden rounded-full bg-slate-100">
+            <div
+              className="h-full rounded-full bg-emerald-600 transition-all duration-500"
+              style={{ width: `${participationPct}%` }}
+            />
+          </div>
+          <div className="max-h-40 space-y-1.5 overflow-y-auto pr-1">
+            {votedHouses.length === 0 ? (
+              <p className="py-4 text-center text-xs text-slate-400">
+                Belum ada rumah yang memilih.
+              </p>
+            ) : (
+              votedHouses.map((h) => (
+                <div
+                  key={h.id}
+                  className="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2 text-xs"
+                >
+                  <span className="font-semibold text-slate-700">Blok {h.house_code}</span>
+                  <span className="inline-flex items-center gap-1 font-medium text-emerald-700">
+                    <UserCheck className="h-3.5 w-3.5" />
+                    Sah
+                  </span>
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+      </section>
 
       {/* Modal Konfirmasi Vote */}
       {confirmCandidate && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl">
-            <h3 className="text-lg font-extrabold text-slate-900">Konfirmasi Pilihan Anda</h3>
+          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
+            <h3 className="text-lg font-bold text-slate-900">Konfirmasi Pilihan</h3>
             <p className="mt-2 text-sm text-slate-600">
-              Anda akan memilih{' '}
+              Anda memilih{' '}
               <strong className="text-slate-900">
                 No. 0{confirmCandidate.candidate_number} — {confirmCandidate.name}
               </strong>{' '}
-              sebagai Ketua {electionType}. Pilihan yang sudah dikirim tidak dapat diubah.
+              sebagai Ketua {electionType}. Pilihan tidak dapat diubah setelah dikirim.
             </p>
             {voteError && (
-              <p className="mt-3 rounded-xl bg-rose-50 p-2.5 text-xs font-medium text-rose-700">
+              <p className="mt-3 rounded-lg bg-rose-50 p-2.5 text-xs font-medium text-rose-700">
                 {voteError}
               </p>
             )}
@@ -528,7 +450,7 @@ export default function VotingSection({
               <button
                 type="button"
                 onClick={() => setConfirmCandidate(null)}
-                className="flex-1 rounded-xl border border-slate-300 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                className="min-h-11 flex-1 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50"
               >
                 Batal
               </button>
@@ -536,9 +458,9 @@ export default function VotingSection({
                 type="button"
                 disabled={votingBusy}
                 onClick={handleConfirmVote}
-                className="flex-1 rounded-xl bg-emerald-600 py-2.5 text-sm font-bold text-white hover:bg-emerald-700 disabled:opacity-50"
+                className="min-h-11 flex-1 rounded-xl bg-emerald-600 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
               >
-                {votingBusy ? 'Mengirim...' : 'Ya, Sah!'}
+                {votingBusy ? 'Mengirim...' : 'Konfirmasi Pilih'}
               </button>
             </div>
           </div>
@@ -548,24 +470,23 @@ export default function VotingSection({
       {/* Modal Audit Resi Suara */}
       {showAuditModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-lg rounded-3xl bg-white p-6 shadow-2xl">
+          <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl">
             <div className="mb-3 flex items-center justify-between">
-              <h3 className="text-base font-extrabold text-slate-900">
-                Audit Resi Suara Masuk ({electionType})
+              <h3 className="text-base font-bold text-slate-900">
+                Resi Suara Masuk ({electionType})
               </h3>
               <button
                 type="button"
                 onClick={() => setShowAuditModal(false)}
-                className="rounded-xl bg-slate-100 px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-200"
+                className="rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-200"
               >
                 Tutup
               </button>
             </div>
             <p className="mb-3 text-xs text-slate-500">
-              Setiap suara tercatat secara anonim dengan kode resi unik agar warga dapat
-              memverifikasi suaranya benar-benar masuk tanpa mengungkap identitas rumah.
+              Suara tercatat anonim dengan kode resi agar warga dapat memverifikasi suaranya masuk.
             </p>
-            <div className="max-h-72 space-y-1.5 overflow-y-auto rounded-2xl border border-slate-200 p-2.5">
+            <div className="max-h-72 space-y-1.5 overflow-y-auto rounded-xl border border-slate-200 p-2">
               {filteredVotes.length === 0 ? (
                 <p className="py-6 text-center text-xs text-slate-400">Belum ada suara masuk.</p>
               ) : (
@@ -574,13 +495,13 @@ export default function VotingSection({
                   return (
                     <div
                       key={v.id}
-                      className="flex items-center justify-between rounded-xl bg-slate-50 px-3 py-2 text-xs"
+                      className="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2 text-xs"
                     >
                       <span className="font-mono font-bold text-slate-800">{v.receipt_code}</span>
-                      <span className="font-medium text-slate-600">
+                      <span className="text-slate-600">
                         {settings.show_live_results || currentHouse?.role === 'admin'
                           ? `No. 0${cand?.candidate_number ?? '?'} (${cand?.name ?? '-'})`
-                          : 'Terkunci (Menunggu Hasil Dibuka)'}
+                          : 'Terkunci'}
                       </span>
                     </div>
                   );

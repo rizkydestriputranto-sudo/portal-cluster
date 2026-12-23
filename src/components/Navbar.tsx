@@ -52,48 +52,45 @@ export default function Navbar({
   const unreadCount = myNotifs.filter((n) => !n.is_read).length;
 
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/90 shadow-xs backdrop-blur-md">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
-        {/* Brand */}
+    <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur-sm">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3.5">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 text-white shadow-md shadow-emerald-600/20">
-            <Building2 className="h-5 w-5" />
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-900 text-white">
+            <Building2 className="h-4.5 w-4.5" />
           </div>
           <div>
-            <h1 className="text-base font-extrabold tracking-tight text-slate-900 sm:text-lg">
+            <h1 className="text-sm font-bold tracking-tight text-slate-900 sm:text-base">
               {clusterName}
             </h1>
-            <p className="text-[11px] font-medium text-slate-500">
-              Portal Pemilihan RT/RW & Keluhan Warga
-            </p>
+            <p className="text-[11px] text-slate-500">Pemilihan RT/RW & Keluhan Warga</p>
           </div>
         </div>
 
-        {/* Center Tabs (Desktop) */}
-        <nav className="hidden items-center gap-1 rounded-2xl bg-slate-100/90 p-1 md:flex">
+        {/* Desktop Navigation */}
+        <nav className="hidden items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 p-1 md:flex">
           <button
             type="button"
             onClick={() => onTabChange('voting')}
-            className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition ${
+            className={`flex items-center gap-2 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition ${
               activeTab === 'voting'
-                ? 'bg-white text-emerald-700 shadow-xs'
+                ? 'bg-white text-slate-900 shadow-xs'
                 : 'text-slate-600 hover:text-slate-900'
             }`}
           >
-            <Vote className="h-4 w-4" />
+            <Vote className="h-3.5 w-3.5" />
             Pemilihan RT/RW
           </button>
 
           <button
             type="button"
             onClick={() => onTabChange('complaints')}
-            className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition ${
+            className={`flex items-center gap-2 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition ${
               activeTab === 'complaints'
-                ? 'bg-white text-emerald-700 shadow-xs'
+                ? 'bg-white text-slate-900 shadow-xs'
                 : 'text-slate-600 hover:text-slate-900'
             }`}
           >
-            <MessageSquareWarning className="h-4 w-4" />
+            <MessageSquareWarning className="h-3.5 w-3.5" />
             Keluhan Warga
           </button>
 
@@ -101,16 +98,16 @@ export default function Navbar({
             <button
               type="button"
               onClick={() => onTabChange('admin')}
-              className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition ${
+              className={`flex items-center gap-2 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition ${
                 activeTab === 'admin'
-                  ? 'bg-slate-900 text-white shadow-xs'
+                  ? 'bg-slate-900 text-white'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              <ShieldCheck className="h-4 w-4" />
-              Panel Admin
+              <ShieldCheck className="h-3.5 w-3.5" />
+              Admin
               {pendingComplaintsCount > 0 && (
-                <span className="rounded-full bg-rose-500 px-1.5 py-0.5 text-[10px] font-bold text-white">
+                <span className="rounded-full bg-rose-600 px-1.5 py-0.5 text-[10px] font-bold text-white">
                   {pendingComplaintsCount}
                 </span>
               )}
@@ -118,34 +115,32 @@ export default function Navbar({
           )}
         </nav>
 
-        {/* Right Actions */}
+        {/* Actions */}
         <div className="flex items-center gap-2">
           <div className="relative">
             <button
               type="button"
               onClick={() => setNotifOpen((prev) => !prev)}
-              className="relative flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 transition hover:bg-slate-50"
+              className="relative flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 transition hover:bg-slate-50"
               aria-label="Notifikasi"
             >
               <Bell className="h-4 w-4" />
               {unreadCount > 0 && (
-                <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-rose-600 px-1 text-[10px] font-bold text-white ring-2 ring-white">
+                <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-600 px-1 text-[10px] font-bold text-white ring-2 ring-white">
                   {unreadCount}
                 </span>
               )}
             </button>
 
             {notifOpen && (
-              <div className="absolute right-0 mt-2 w-80 max-w-[90vw] rounded-2xl border border-slate-200 bg-white p-3 shadow-2xl">
+              <div className="absolute right-0 mt-2 w-80 max-w-[90vw] rounded-xl border border-slate-200 bg-white p-3 shadow-lg">
                 <div className="mb-2 flex items-center justify-between border-b border-slate-100 pb-2">
-                  <span className="text-sm font-bold text-slate-900">Notifikasi Web</span>
-                  <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600">
-                    {unreadCount} baru
-                  </span>
+                  <span className="text-xs font-bold text-slate-900">Notifikasi</span>
+                  <span className="text-[11px] text-slate-500">{unreadCount} belum dibaca</span>
                 </div>
-                <div className="max-h-72 space-y-2 overflow-y-auto">
+                <div className="max-h-72 space-y-1.5 overflow-y-auto">
                   {myNotifs.length === 0 ? (
-                    <p className="py-5 text-center text-xs text-slate-400">Belum ada notifikasi.</p>
+                    <p className="py-4 text-center text-xs text-slate-400">Belum ada notifikasi.</p>
                   ) : (
                     myNotifs.slice(0, 15).map((n) => (
                       <button
@@ -160,15 +155,15 @@ export default function Navbar({
                           }
                           setNotifOpen(false);
                         }}
-                        className={`w-full rounded-xl p-2.5 text-left transition ${
+                        className={`w-full rounded-lg p-2.5 text-left transition ${
                           n.is_read
                             ? 'bg-slate-50 text-slate-600 hover:bg-slate-100'
-                            : 'border border-emerald-200 bg-emerald-50/80 text-slate-900 hover:bg-emerald-50'
+                            : 'bg-emerald-50 text-slate-900 hover:bg-emerald-100/70'
                         }`}
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <span className="text-xs font-bold">{n.title}</span>
-                          {!n.is_read && <span className="h-2 w-2 rounded-full bg-emerald-600" />}
+                          <span className="text-xs font-semibold">{n.title}</span>
+                          {!n.is_read && <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" />}
                         </div>
                         <p className="mt-0.5 text-xs text-slate-600">{n.message}</p>
                       </button>
@@ -181,17 +176,15 @@ export default function Navbar({
 
           {currentHouse ? (
             <div className="flex items-center gap-1.5">
-              <div className="hidden rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-right sm:block">
-                <p className="text-xs font-extrabold text-emerald-800">{currentHouse.house_code}</p>
-                <p className="text-[11px] font-medium text-emerald-700">
-                  {currentHouse.resident_name}
-                </p>
+              <div className="hidden rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-right sm:block">
+                <p className="text-xs font-bold text-slate-900">{currentHouse.house_code}</p>
+                <p className="text-[11px] text-slate-500">{currentHouse.resident_name}</p>
               </div>
               <button
                 type="button"
                 onClick={onOpenChangePin}
                 title="Ganti PIN"
-                className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
               >
                 <KeyRound className="h-4 w-4" />
               </button>
@@ -199,9 +192,9 @@ export default function Navbar({
                 type="button"
                 onClick={onLogout}
                 title="Keluar"
-                className="flex h-10 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 text-xs font-bold text-slate-700 hover:bg-slate-50"
+                className="flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50"
               >
-                <LogOut className="h-4 w-4" />
+                <LogOut className="h-3.5 w-3.5" />
                 <span className="hidden sm:inline">Keluar</span>
               </button>
             </div>
@@ -209,24 +202,22 @@ export default function Navbar({
             <button
               type="button"
               onClick={onOpenLogin}
-              className="flex h-10 items-center gap-1.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 px-4 text-xs font-bold text-white shadow-sm shadow-emerald-600/20 transition hover:from-emerald-700 hover:to-teal-700"
+              className="flex h-9 items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 text-xs font-semibold text-white transition hover:bg-emerald-700"
             >
-              <LogIn className="h-4 w-4" />
+              <LogIn className="h-3.5 w-3.5" />
               <span>Masuk Rumah</span>
             </button>
           )}
         </div>
       </div>
 
-      {/* Mobile Tabs */}
-      <nav className="mx-auto flex max-w-6xl gap-1.5 overflow-x-auto border-t border-slate-100 px-4 py-2 md:hidden">
+      {/* Mobile Navigation */}
+      <nav className="mx-auto flex max-w-6xl gap-1 border-t border-slate-100 px-4 py-2 md:hidden">
         <button
           type="button"
           onClick={() => onTabChange('voting')}
-          className={`flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-3 py-2 text-xs font-bold transition ${
-            activeTab === 'voting'
-              ? 'bg-emerald-600 text-white shadow-xs'
-              : 'bg-slate-100 text-slate-700'
+          className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition ${
+            activeTab === 'voting' ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-700'
           }`}
         >
           <Vote className="h-3.5 w-3.5" />
@@ -236,10 +227,8 @@ export default function Navbar({
         <button
           type="button"
           onClick={() => onTabChange('complaints')}
-          className={`flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-3 py-2 text-xs font-bold transition ${
-            activeTab === 'complaints'
-              ? 'bg-emerald-600 text-white shadow-xs'
-              : 'bg-slate-100 text-slate-700'
+          className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition ${
+            activeTab === 'complaints' ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-700'
           }`}
         >
           <MessageSquareWarning className="h-3.5 w-3.5" />
@@ -250,16 +239,14 @@ export default function Navbar({
           <button
             type="button"
             onClick={() => onTabChange('admin')}
-            className={`flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-3 py-2 text-xs font-bold transition ${
-              activeTab === 'admin'
-                ? 'bg-slate-900 text-white shadow-xs'
-                : 'bg-slate-100 text-slate-700'
+            className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition ${
+              activeTab === 'admin' ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-700'
             }`}
           >
             <ShieldCheck className="h-3.5 w-3.5" />
             Admin
             {pendingComplaintsCount > 0 && (
-              <span className="rounded-full bg-rose-500 px-1.5 text-[10px] text-white">
+              <span className="rounded-full bg-rose-600 px-1.5 text-[10px] text-white">
                 {pendingComplaintsCount}
               </span>
             )}
