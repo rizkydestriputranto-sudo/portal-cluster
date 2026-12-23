@@ -353,111 +353,156 @@ export default function VotingSection({
             </p>
           </div>
         ) : (
-          <div className="grid gap-6 md:grid-cols-2">
-            {filteredCandidates.map((c) => (
-              <div
-                key={c.id}
-                className="flex flex-col justify-between overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-sm transition hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-md"
-              >
-                <div>
-                  {/* Header Profil Kandidat */}
-                  <div className="flex items-center gap-4 bg-gradient-to-r from-slate-50 to-emerald-50/40 p-5 border-b border-slate-100">
-                    <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-2xl border-2 border-white bg-slate-200 shadow-sm">
+          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {filteredCandidates.map((c) => {
+              const canClickVote =
+                !currentHouse || (currentHouse.role === 'warga' && !hasVoted && isOpen);
+              const handleCardAction = () => {
+                if (!currentHouse) {
+                  onOpenLogin();
+                  return;
+                }
+                if (currentHouse.role === 'warga' && !hasVoted && isOpen) {
+                  setVoteError('');
+                  setConfirmCandidate(c);
+                }
+              };
+
+              return (
+                <div
+                  key={c.id}
+                  className="group flex flex-col justify-between overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-sm transition hover:-translate-y-1 hover:border-emerald-400 hover:shadow-lg"
+                >
+                  <div>
+                    {/* Foto Besar Kandidat di Atas (Bisa Diklik untuk Memilih) */}
+                    <div
+                      onClick={canClickVote ? handleCardAction : undefined}
+                      role={canClickVote ? 'button' : undefined}
+                      tabIndex={canClickVote ? 0 : undefined}
+                      onKeyDown={
+                        canClickVote
+                          ? (e) => {
+                              if (e.key === 'Enter' || e.key === ' ') handleCardAction();
+                            }
+                          : undefined
+                      }
+                      className={`relative h-56 w-full overflow-hidden bg-slate-100 ${
+                        canClickVote ? 'cursor-pointer' : ''
+                      }`}
+                    >
                       {c.photo_url ? (
                         <img
                           src={c.photo_url}
                           alt={c.name}
-                          className="h-full w-full object-cover"
+                          className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
                         />
                       ) : (
-                        <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-emerald-100 to-teal-100 text-2xl font-extrabold text-emerald-700">
-                          0{c.candidate_number}
+                        <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-emerald-100 via-teal-50 to-slate-100 text-emerald-700">
+                          <span className="text-5xl font-black opacity-40">
+                            0{c.candidate_number}
+                          </span>
+                          <span className="mt-1 text-xs font-semibold text-emerald-700/70">
+                            Foto Belum Diupload
+                          </span>
                         </div>
                       )}
-                      <span className="absolute left-1.5 top-1.5 rounded-lg bg-slate-900/90 px-2 py-0.5 text-[11px] font-extrabold text-white shadow-xs">
-                        0{c.candidate_number}
+
+                      {/* Nomor Urut Badge */}
+                      <span className="absolute left-3 top-3 rounded-xl bg-slate-900/90 px-3 py-1 text-xs font-extrabold text-white shadow-md backdrop-blur-xs">
+                        No. Urut 0{c.candidate_number}
                       </span>
+
+                      {/* Posisi Badge */}
+                      <span className="absolute right-3 top-3 rounded-full bg-emerald-600/95 px-2.5 py-1 text-[11px] font-bold text-white shadow-sm">
+                        Calon {c.election_type}
+                      </span>
+
+                      {/* Overlay Klik Foto */}
+                      {canClickVote && (
+                        <div className="absolute inset-x-0 bottom-0 flex items-center justify-center bg-gradient-to-t from-slate-950/80 via-slate-950/35 to-transparent p-3 pt-8 opacity-90 transition group-hover:opacity-100">
+                          <span className="rounded-full bg-emerald-500 px-3.5 py-1 text-xs font-bold text-white shadow-sm">
+                            {currentHouse
+                              ? `Klik Foto untuk Pilih 0${c.candidate_number}`
+                              : 'Klik untuk Masuk & Pilih'}
+                          </span>
+                        </div>
+                      )}
                     </div>
 
-                    <div className="min-w-0 flex-1">
-                      <span className="inline-block rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold text-emerald-800">
-                        Calon Ketua {c.election_type}
-                      </span>
-                      <h4 className="mt-1.5 text-lg font-extrabold text-slate-900">{c.name}</h4>
+                    {/* Nama & Blok */}
+                    <div className="border-b border-slate-100 px-5 pb-3 pt-4">
+                      <h4 className="text-lg font-extrabold text-slate-900">{c.name}</h4>
                       <p className="text-xs font-semibold text-slate-500">
                         Warga Blok {c.house_code}
                       </p>
                     </div>
+
+                    {/* Visi & Misi tepat di bawah profil */}
+                    <div className="space-y-3.5 p-5">
+                      <div className="rounded-2xl border border-emerald-100 bg-emerald-50/60 p-3.5">
+                        <p className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700">
+                          Visi
+                        </p>
+                        <p className="mt-1 text-sm leading-relaxed text-slate-800">{c.vision}</p>
+                      </div>
+
+                      <div>
+                        <p className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
+                          Misi
+                        </p>
+                        <ul className="mt-2 space-y-1.5 text-sm text-slate-700">
+                          {c.mission
+                            .split('\n')
+                            .map((line) => line.trim())
+                            .filter(Boolean)
+                            .map((line, i) => (
+                              <li key={i} className="flex items-start gap-2.5">
+                                <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500" />
+                                <span>{line}</span>
+                              </li>
+                            ))}
+                        </ul>
+                      </div>
+                    </div>
                   </div>
 
-                  {/* Visi & Misi tepat di bawah profil */}
-                  <div className="space-y-4 p-5">
-                    <div className="rounded-2xl bg-emerald-50/60 p-3.5 border border-emerald-100">
-                      <p className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700">
-                        Visi
+                  {/* Tombol Pilih */}
+                  <div className="border-t border-slate-100 bg-slate-50/60 p-4">
+                    {!currentHouse ? (
+                      <button
+                        type="button"
+                        onClick={onOpenLogin}
+                        className="flex w-full items-center justify-center gap-2 rounded-xl border border-emerald-600 bg-white py-2.5 text-sm font-bold text-emerald-700 transition hover:bg-emerald-50"
+                      >
+                        <Lock className="h-4 w-4" />
+                        Masuk Akun Rumah untuk Memilih
+                      </button>
+                    ) : currentHouse.role === 'admin' ? (
+                      <p className="text-center text-xs font-medium text-slate-400">
+                        Akun Admin hanya memantau, gunakan akun rumah warga untuk memilih.
                       </p>
-                      <p className="mt-1 text-sm leading-relaxed text-slate-800">{c.vision}</p>
-                    </div>
-
-                    <div>
-                      <p className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
-                        Misi
-                      </p>
-                      <ul className="mt-2 space-y-1.5 text-sm text-slate-700">
-                        {c.mission
-                          .split('\n')
-                          .map((line) => line.trim())
-                          .filter(Boolean)
-                          .map((line, i) => (
-                            <li key={i} className="flex items-start gap-2.5">
-                              <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500" />
-                              <span>{line}</span>
-                            </li>
-                          ))}
-                      </ul>
-                    </div>
+                    ) : hasVoted ? (
+                      <div className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-50 py-2.5 text-sm font-bold text-emerald-700">
+                        <CheckCircle2 className="h-4 w-4" />
+                        Rumah Anda Sudah Memilih {electionType}
+                      </div>
+                    ) : !isOpen ? (
+                      <div className="w-full rounded-xl bg-slate-200/70 py-2.5 text-center text-sm font-semibold text-slate-500">
+                        Pemilihan Sedang Ditutup
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={handleCardAction}
+                        className="w-full rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 py-3 text-sm font-bold text-white shadow-sm shadow-emerald-600/20 transition hover:from-emerald-700 hover:to-teal-700"
+                      >
+                        Pilih Kandidat 0{c.candidate_number}
+                      </button>
+                    )}
                   </div>
                 </div>
-
-                {/* Tombol Pilih */}
-                <div className="border-t border-slate-100 bg-slate-50/60 p-4">
-                  {!currentHouse ? (
-                    <button
-                      type="button"
-                      onClick={onOpenLogin}
-                      className="flex w-full items-center justify-center gap-2 rounded-xl border border-emerald-600 bg-white py-2.5 text-sm font-bold text-emerald-700 transition hover:bg-emerald-50"
-                    >
-                      <Lock className="h-4 w-4" />
-                      Masuk Akun Rumah untuk Memilih
-                    </button>
-                  ) : currentHouse.role === 'admin' ? (
-                    <p className="text-center text-xs font-medium text-slate-400">
-                      Akun Admin hanya memantau, gunakan akun rumah warga untuk memilih.
-                    </p>
-                  ) : hasVoted ? (
-                    <div className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-50 py-2.5 text-sm font-bold text-emerald-700">
-                      <CheckCircle2 className="h-4 w-4" />
-                      Rumah Anda Sudah Memilih {electionType}
-                    </div>
-                  ) : !isOpen ? (
-                    <div className="w-full rounded-xl bg-slate-200/70 py-2.5 text-center text-sm font-semibold text-slate-500">
-                      Pemilihan Sedang Ditutup
-                    </div>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setVoteError('');
-                        setConfirmCandidate(c);
-                      }}
-                      className="w-full rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 py-3 text-sm font-bold text-white shadow-sm shadow-emerald-600/20 transition hover:from-emerald-700 hover:to-teal-700"
-                    >
-                      Pilih Kandidat 0{c.candidate_number}
-                    </button>
-                  )}
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </div>
