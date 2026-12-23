@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Building2, Lock } from 'lucide-react';
+import { Building2, Lock, ShieldCheck, User } from 'lucide-react';
 import { loginHouse } from '@/lib/store';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import { House } from '@/types/portal';
@@ -12,10 +12,18 @@ interface LoginScreenProps {
 }
 
 export default function LoginScreen({ clusterName, onSuccessLogin }: LoginScreenProps) {
+  const [loginMode, setLoginMode] = useState<'warga' | 'admin'>('warga');
   const [houseCode, setHouseCode] = useState('');
   const [pin, setPin] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+
+  function switchMode(mode: 'warga' | 'admin') {
+    setLoginMode(mode);
+    setError('');
+    setPin('');
+    setHouseCode(mode === 'admin' ? 'ADMIN' : '');
+  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -25,9 +33,17 @@ export default function LoginScreen({ clusterName, onSuccessLogin }: LoginScreen
       const res = await loginHouse(houseCode, pin);
       if (!res.ok || !res.house) {
         setError(res.error || 'Kode Rumah atau PIN salah.');
-      } else {
-        onSuccessLogin(res.house, pin.trim());
+        return;
       }
+      if (loginMode === 'admin' && res.house.role !== 'admin') {
+        setError('Akun ini bukan akun Admin/Pengurus.');
+        return;
+      }
+      if (loginMode === 'warga' && res.house.role === 'admin') {
+        setError('Silakan gunakan tab Login Admin untuk masuk sebagai pengurus.');
+        return;
+      }
+      onSuccessLogin(res.house, pin.trim());
     } finally {
       setLoading(false);
     }
@@ -55,29 +71,63 @@ export default function LoginScreen({ clusterName, onSuccessLogin }: LoginScreen
           </div>
         </div>
 
+        {/* Pilihan Mode Login Warga / Admin */}
+        <div className="px-6 pt-5">
+          <div className="grid grid-cols-2 gap-1.5 rounded-xl border border-slate-800 bg-slate-900 p-1">
+            <button
+              type="button"
+              onClick={() => switchMode('warga')}
+              className={`flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-bold transition ${
+                loginMode === 'warga'
+                  ? 'bg-amber-400 text-slate-950 shadow-xs'
+                  : 'text-slate-400 hover:text-slate-200'
+              }`}
+            >
+              <User className="h-3.5 w-3.5" />
+              Login Warga
+            </button>
+            <button
+              type="button"
+              onClick={() => switchMode('admin')}
+              className={`flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-bold transition ${
+                loginMode === 'admin'
+                  ? 'bg-amber-400 text-slate-950 shadow-xs'
+                  : 'text-slate-400 hover:text-slate-200'
+              }`}
+            >
+              <ShieldCheck className="h-3.5 w-3.5" />
+              Login Admin
+            </button>
+          </div>
+        </div>
+
         {/* Form Login */}
-        <form onSubmit={handleSubmit} className="space-y-4 p-6">
+        <form onSubmit={handleSubmit} className="space-y-4 p-6 pt-4">
           <div className="flex items-center gap-2 border-b border-slate-800 pb-3">
             <Lock className="h-4 w-4 text-amber-400" />
-            <h2 className="text-sm font-bold text-white">Masuk Akun Rumah Warga</h2>
+            <h2 className="text-sm font-bold text-white">
+              {loginMode === 'warga' ? 'Masuk Akun Rumah Warga' : 'Masuk Panel Admin / Panitia'}
+            </h2>
           </div>
 
           <div>
             <label className="mb-1.5 block text-xs font-semibold text-slate-300">
-              Kode Blok / No. Rumah
+              {loginMode === 'warga' ? 'Kode Blok / No. Rumah' : 'ID Admin'}
             </label>
             <input
               type="text"
               value={houseCode}
               onChange={(e) => setHouseCode(e.target.value.toUpperCase())}
-              placeholder="Contoh: A1-01"
+              placeholder={loginMode === 'warga' ? 'Contoh: A1-01' : 'ADMIN'}
               className="w-full rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-sm uppercase text-white placeholder:text-slate-500 focus:border-amber-400 focus:outline-none"
               required
             />
           </div>
 
           <div>
-            <label className="mb-1.5 block text-xs font-semibold text-slate-300">PIN Rumah</label>
+            <label className="mb-1.5 block text-xs font-semibold text-slate-300">
+              {loginMode === 'warga' ? 'PIN Rumah' : 'PIN Admin'}
+            </label>
             <input
               type="password"
               value={pin}
@@ -99,7 +149,11 @@ export default function LoginScreen({ clusterName, onSuccessLogin }: LoginScreen
             disabled={loading}
             className="min-h-11 w-full rounded-xl bg-amber-400 text-sm font-bold text-slate-950 transition hover:bg-amber-300 disabled:opacity-50"
           >
-            {loading ? 'Memeriksa...' : 'Masuk ke Portal'}
+            {loading
+              ? 'Memeriksa...'
+              : loginMode === 'warga'
+              ? 'Masuk sebagai Warga'
+              : 'Masuk sebagai Admin'}
           </button>
 
           {!isSupabaseConfigured && (
@@ -111,6 +165,7 @@ export default function LoginScreen({ clusterName, onSuccessLogin }: LoginScreen
                 <button
                   type="button"
                   onClick={() => {
+                    setLoginMode('warga');
                     setHouseCode('A1-02');
                     setPin('123456');
                   }}
@@ -121,6 +176,7 @@ export default function LoginScreen({ clusterName, onSuccessLogin }: LoginScreen
                 <button
                   type="button"
                   onClick={() => {
+                    setLoginMode('admin');
                     setHouseCode('ADMIN');
                     setPin('123456');
                   }}
@@ -133,7 +189,9 @@ export default function LoginScreen({ clusterName, onSuccessLogin }: LoginScreen
           )}
 
           <p className="pt-1 text-center text-[11px] text-slate-500">
-            Gunakan Kode Rumah & PIN yang diberikan oleh pengurus cluster.
+            {loginMode === 'warga'
+              ? 'Gunakan Kode Rumah & PIN yang diberikan oleh pengurus cluster.'
+              : 'Khusus pengurus RT/RW dan panitia pemilihan cluster.'}
           </p>
         </form>
       </div>
