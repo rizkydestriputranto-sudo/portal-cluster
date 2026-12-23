@@ -6,6 +6,7 @@ import AdminSection from '@/components/AdminSection';
 import CashSection from '@/components/CashSection';
 import ComplaintSection from '@/components/ComplaintSection';
 import LoginModal from '@/components/LoginModal';
+import LoginScreen from '@/components/LoginScreen';
 import Navbar, { ActiveTab } from '@/components/Navbar';
 import VotingSection from '@/components/VotingSection';
 import {
@@ -89,6 +90,16 @@ export default function HomePage() {
   }
 
   const pendingComplaintsCount = data.complaints.filter((c) => c.status === 'Menunggu').length;
+
+  // Wajib login terlebih dahulu sebelum melihat isi portal & menu-menu
+  if (!currentHouse) {
+    return (
+      <LoginScreen
+        clusterName={data.settings.cluster_name}
+        onSuccessLogin={handleSuccessLogin}
+      />
+    );
+  }
 
   return (
     <div className="flex min-h-screen flex-col bg-[#0b0f17] text-slate-100">
