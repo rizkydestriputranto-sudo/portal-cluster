@@ -202,7 +202,7 @@ export default function VotingSection({
             </p>
           </div>
         ) : (
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-5 md:grid-cols-2">
             {filteredCandidates.map((c) => {
               const canClickVote =
                 !currentHouse || (currentHouse.role === 'warga' && !hasVoted && isOpen);
@@ -220,82 +220,89 @@ export default function VotingSection({
               return (
                 <article
                   key={c.id}
-                  className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs transition hover:border-slate-300 hover:shadow-md"
+                  className="group flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-xs transition hover:border-slate-300 hover:shadow-md"
                 >
                   <div>
-                    {/* Foto Besar Kandidat (Klik untuk Pilih) */}
-                    <div
-                      onClick={canClickVote ? handleCardAction : undefined}
-                      role={canClickVote ? 'button' : undefined}
-                      tabIndex={canClickVote ? 0 : undefined}
-                      onKeyDown={
-                        canClickVote
-                          ? (e) => {
-                              if (e.key === 'Enter' || e.key === ' ') handleCardAction();
-                            }
-                          : undefined
-                      }
-                      className={`relative aspect-[4/3] w-full overflow-hidden bg-slate-100 ${
-                        canClickVote ? 'cursor-pointer' : ''
-                      }`}
-                    >
-                      {c.photo_url ? (
-                        <img
-                          src={c.photo_url}
-                          alt={c.name}
-                          className="h-full w-full object-cover object-top transition duration-300 group-hover:scale-[1.03]"
-                        />
-                      ) : (
-                        <div className="flex h-full w-full items-center justify-center bg-slate-100 text-4xl font-bold text-slate-300">
-                          0{c.candidate_number}
+                    {/* Profil Kandidat: Foto Potret Proporsional + Identitas */}
+                    <div className="flex items-center gap-4 border-b border-slate-100 pb-4">
+                      <div
+                        onClick={canClickVote ? handleCardAction : undefined}
+                        role={canClickVote ? 'button' : undefined}
+                        tabIndex={canClickVote ? 0 : undefined}
+                        title={canClickVote ? 'Klik foto untuk memilih kandidat' : undefined}
+                        onKeyDown={
+                          canClickVote
+                            ? (e) => {
+                                if (e.key === 'Enter' || e.key === ' ') handleCardAction();
+                              }
+                            : undefined
+                        }
+                        className={`relative h-24 w-24 shrink-0 overflow-hidden rounded-xl bg-slate-100 ring-1 ring-slate-200 ${
+                          canClickVote
+                            ? 'cursor-pointer transition group-hover:ring-2 group-hover:ring-emerald-600'
+                            : ''
+                        }`}
+                      >
+                        {c.photo_url ? (
+                          <img
+                            src={c.photo_url}
+                            alt={c.name}
+                            className="h-full w-full object-cover object-top"
+                          />
+                        ) : (
+                          <div className="flex h-full w-full items-center justify-center bg-slate-100 text-xl font-bold text-slate-400">
+                            0{c.candidate_number}
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-2">
+                          <span className="inline-flex items-center rounded-md bg-slate-900 px-2 py-0.5 text-[11px] font-bold text-white">
+                            No. 0{c.candidate_number}
+                          </span>
+                          <span className="text-xs font-medium text-slate-500">
+                            Calon Ketua {c.election_type}
+                          </span>
                         </div>
-                      )}
-
-                      <span className="absolute left-3 top-3 rounded-lg bg-slate-900/90 px-2.5 py-1 text-xs font-bold text-white">
-                        No. 0{c.candidate_number}
-                      </span>
-                    </div>
-
-                    {/* Profil & Visi Misi di bawah foto */}
-                    <div className="p-5">
-                      <div className="border-b border-slate-100 pb-3">
-                        <h4 className="text-lg font-bold tracking-tight text-slate-900">
+                        <h4 className="mt-1.5 truncate text-lg font-bold tracking-tight text-slate-900">
                           {c.name}
                         </h4>
                         <p className="text-xs font-medium text-slate-500">Blok {c.house_code}</p>
                       </div>
+                    </div>
 
-                      <div className="mt-4 space-y-3">
-                        <div>
-                          <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                            Visi
-                          </p>
-                          <p className="mt-1 text-sm leading-relaxed text-slate-700">{c.vision}</p>
-                        </div>
+                    {/* Visi & Misi tepat di bawah profil */}
+                    <div className="mt-4 space-y-3">
+                      <div>
+                        <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                          Visi
+                        </p>
+                        <p className="mt-1 text-sm leading-relaxed text-slate-700">{c.vision}</p>
+                      </div>
 
-                        <div>
-                          <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                            Misi
-                          </p>
-                          <ul className="mt-1.5 space-y-1 text-sm text-slate-700">
-                            {c.mission
-                              .split('\n')
-                              .map((line) => line.trim())
-                              .filter(Boolean)
-                              .map((line, i) => (
-                                <li key={i} className="flex items-start gap-2">
-                                  <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-emerald-600" />
-                                  <span>{line}</span>
-                                </li>
-                              ))}
-                          </ul>
-                        </div>
+                      <div>
+                        <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                          Misi
+                        </p>
+                        <ul className="mt-1.5 space-y-1 text-sm text-slate-700">
+                          {c.mission
+                            .split('\n')
+                            .map((line) => line.trim())
+                            .filter(Boolean)
+                            .map((line, i) => (
+                              <li key={i} className="flex items-start gap-2">
+                                <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-emerald-600" />
+                                <span>{line}</span>
+                              </li>
+                            ))}
+                        </ul>
                       </div>
                     </div>
                   </div>
 
                   {/* Tombol Pilih */}
-                  <div className="border-t border-slate-100 p-4">
+                  <div className="mt-5 border-t border-slate-100 pt-4">
                     {!currentHouse ? (
                       <button
                         type="button"
